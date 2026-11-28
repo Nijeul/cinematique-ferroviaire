@@ -75,8 +75,8 @@ describe('numéros des engins sur l’image', () => {
 })
 
 describe('fichier et navigateur : numéros des engins', () => {
-  it('reste en version 6 ; se relit ; absent : affichés', () => {
-    expect(VERSION_CHANTIER).toBe(6)
+  it('facultatif depuis la version 6 ; se relit ; absent : affichés', () => {
+    expect(VERSION_CHANTIER).toBeGreaterThanOrEqual(6)
     const c = fixture()
     const s = modifierNumerosEngins(synoptique(c, 'synoptique-3'), false)
     const lu = lireChantier(serialiserChantier({ ...c, synoptiques: c.synoptiques.map((x) => (x.id === s.id ? s : x)) }))

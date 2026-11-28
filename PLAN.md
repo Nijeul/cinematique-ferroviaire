@@ -632,6 +632,53 @@ bloqué, son milieu ne pouvant pas dépasser le bout de la voie : la queue resta
 
 Question ouverte : garder le « ⚠ » et le contour rouge quand le débordement est voulu ?
 
+### Complément — calques de fond
+
+Demande du commanditaire : « Je veux pouvoir ajouter un calque sur les plans. En gros, là on a
+le premier calque, je voudrais pouvoir en ajouter un, pour pouvoir mettre le fond de plan en vue
+aérienne. Il faudrait que je puisse gérer le zoom et la position. » Ses réponses : il **importe
+une image** (JPG, PNG, ou PDF comme le fond actuel), par exemple une capture Géoportail, pas de
+carte en ligne ; calage **zoom, position, rotation et transparence** ; affichage **dans le plan,
+les synoptiques et les exports PDF et PowerPoint**, chaque calque affiché ou masqué par
+synoptique ; **autant de calques qu'il veut** par plan.
+
+- **Modèle** : le fond actuel reste le fond principal, inchangé, tout en dessous ; les calques
+  ajoutés s'empilent par-dessus (et sous les cadres, voies, zones, appareils et textes). Ainsi
+  les plans et synoptiques existants n'ont aucun calque et s'affichent exactement comme avant.
+- **Écran du plan**, panneau de droite, section **« Calques de fond ajoutés »** (sous
+  « Calque Fond ») : « Ajouter un calque… » (PNG, JPG, ou page 1 d'un PDF) ; liste du dessus
+  vers le dessous : case Affiché, nom modifiable, ▲ / ▼, ✕ (avec confirmation), « Caler… ».
+- **Calage** (« Caler… », ouvert d'office après l'import) : sur le plan, glisser l'image pour la
+  déplacer, le carré du coin bas-droit pour le zoom (ou Ctrl+molette), le rond au-dessus pour la
+  rotation autour du centre (Maj : par pas de 15°) ; dans le panneau, position X / Y du centre
+  (pixels du plan), zoom en %, rotation en degrés, opacité en %, « Réinitialiser » (l'image
+  entière dans le plan, centrée, sans rotation), « Terminer le calage » (ou Échap). Les voies,
+  zones et appareils restent visibles par-dessus pendant le calage. Ctrl+Z / Ctrl+Y comme pour
+  le reste du plan (un glisser ou une saisie = un seul Annuler).
+- **Taille des images** : une image est réduite à l'import à 4096 px au plus grand côté et
+  réencodée en JPEG de qualité 0,85 (un JPEG qui tient déjà dans cette taille est gardé tel
+  quel ; les parties transparentes d'un PNG deviennent blanches).
+- **Synoptique** : la copie figée du plan emporte ses calques, calage compris. Panneau « Fond
+  de plan » de l'image : chaque calque affiché ou masqué, avec son opacité, **pour toutes les
+  images du synoptique** (image de travail, planche, vignettes, exports). Le calage ne se règle
+  pas dans le synoptique. Un synoptique créé avant l'ajout d'un calque (ou dont le plan a été
+  recalé) propose **« Reprendre les calques du plan »** : rien ne change sans ce clic, et
+  l'affichage et l'opacité déjà réglés dans le synoptique sont gardés.
+- **Exports** PDF et PowerPoint : les calques affichés, à leur place, avec leur rotation et leur
+  opacité ; une planche avec calque part en JPEG, comme une planche avec fond.
+- **Mémoire** : les images des calques sont rangées comme le fond (stockage en ligne « fonds »
+  avec leur empreinte, réinjectées à la lecture, effacées quand elles ne servent plus), dans la
+  copie de secours du navigateur et dans l'export `.chantier.json`. Les règles d'accès du
+  stockage « fonds » les couvrent déjà : aucune migration Supabase.
+- **Fichiers** : chantier en **version 7** (plan seul en version 5). Une version 6 s'ouvre sans
+  aucun changement ; une ancienne version de l'application refuse la version 7 et ne peut donc
+  pas perdre les calques en réenregistrant.
+
+Limites : le fond principal reste toujours tout en dessous (une vue aérienne ne peut pas passer
+sous le plan PDF ; on joue sur les opacités) ; pour un PDF, seule la page 1 est importée comme
+calque ; une image de calque absente (introuvable en ligne) laisse son contour en pointillés,
+« à réimporter » : il faut alors supprimer le calque et l'ajouter de nouveau.
+
 ## Décisions du commanditaire
 
 - Appareils de voie : **seulement le BS et la communication** pour l'instant, pas d'autres ADV.

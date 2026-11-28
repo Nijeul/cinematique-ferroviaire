@@ -1,3 +1,4 @@
+import type { CalqueImage } from './calquesImage.ts'
 import { creerCartouche, type Cartouche } from './cartouche.ts'
 import type { CoinEchelle } from './coinEchelle.ts'
 import { nouvelIdentifiant } from './edition.ts'
@@ -82,6 +83,10 @@ export type Synoptique = {
   largeur: number
   hauteur: number
   fond: Fond | null
+  // Calques de fond ajoutés au plan (vue aérienne…), copiés à la création
+  // avec leur calage, figés eux aussi ; seuls leur affichage et leur opacité
+  // se règlent dans le synoptique, pour toutes ses images (fondSynoptique.ts).
+  calquesImage: CalqueImage[]
   // Copiée du plan à la création, figée comme le reste ; calée dans le
   // synoptique lui-même s'il n'en a pas (synoptiques de l'étape 4, plan sans
   // échelle).
@@ -152,7 +157,16 @@ const nouvelleImageVide = (id: string, debut: number, fin: number, contenu: Cont
 // masquées du synoptique (ni dessinées, ni détectées sous le pointeur).
 export function projetDeImage(s: Synoptique, image: ImageSynoptique): PlanImage {
   const zones = zonesVisibles(s, image.contenu.zones)
-  return { nom: s.nom, largeur: s.largeur, hauteur: s.hauteur, fond: s.fond, echelle: s.echelle, ...image.contenu, zones }
+  return {
+    nom: s.nom,
+    largeur: s.largeur,
+    hauteur: s.hauteur,
+    fond: s.fond,
+    calquesImage: s.calquesImage,
+    echelle: s.echelle,
+    ...image.contenu,
+    zones,
+  }
 }
 
 export const CALQUE_ENGINS_PAR_DEFAUT: Calque = { visible: true, verrouille: false }
@@ -239,6 +253,7 @@ export function creerSynoptique(
     largeur: projet.largeur,
     hauteur: projet.hauteur,
     fond: projet.fond ? { ...projet.fond } : null,
+    calquesImage: projet.calquesImage.map((c) => ({ ...c, fond: { ...c.fond } })),
     echelle: projet.echelle ? { ...projet.echelle } : null,
     calqueEngins: { ...CALQUE_ENGINS_PAR_DEFAUT },
     calqueFleches: { ...CALQUE_FLECHES_PAR_DEFAUT },

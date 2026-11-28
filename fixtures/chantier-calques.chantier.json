@@ -1,0 +1,1818 @@
+{
+ "format": "cinematique-ferroviaire/chantier",
+ "version": 7,
+ "id": "chantier-calques",
+ "nom": "Chantier d’exemple avec calques de fond (données fictives)",
+ "modifieLe": "2026-09-29T15:00:00.000Z",
+ "plans": [
+  {
+   "id": "plan-1",
+   "projet": {
+    "nom": "Phase définitive",
+    "largeur": 1600,
+    "hauteur": 900,
+    "fond": null,
+    "echelle": {
+     "pixelsParMetre": 4
+    },
+    "extremites": {
+     "gauche": "Nord",
+     "droite": "Sud"
+    },
+    "calques": {
+     "fond": {
+      "visible": true,
+      "opacite": 1,
+      "verrouille": false
+     },
+     "cadres": {
+      "visible": true,
+      "verrouille": false
+     },
+     "voies": {
+      "visible": true,
+      "verrouille": false
+     },
+     "zones": {
+      "visible": true,
+      "verrouille": false
+     },
+     "appareils": {
+      "visible": true,
+      "verrouille": false
+     },
+     "textes": {
+      "visible": true,
+      "verrouille": false
+     }
+    },
+    "cadres": [
+     {
+      "id": "cadre-1",
+      "nom": "Stockage vieilles TBA",
+      "couleur": "#7a8a63",
+      "x": 300,
+      "y": 610,
+      "largeur": 360,
+      "hauteur": 60,
+      "pointille": true,
+      "rempli": true
+     }
+    ],
+    "voies": [
+     {
+      "id": "voie-1",
+      "nom": "V tiroir Nord",
+      "couleur": "#454f59",
+      "epaisseur": 9,
+      "points": [
+       {
+        "x": 180,
+        "y": 240
+       },
+       {
+        "x": 700,
+        "y": 240
+       },
+       {
+        "x": 760,
+        "y": 300
+       }
+      ]
+     },
+     {
+      "id": "voie-2",
+      "nom": "VC",
+      "couleur": "#454f59",
+      "epaisseur": 9,
+      "points": [
+       {
+        "x": 180,
+        "y": 360
+       },
+       {
+        "x": 1440,
+        "y": 360
+       }
+      ]
+     },
+     {
+      "id": "voie-3",
+      "nom": "V1",
+      "couleur": "#2f6fb0",
+      "epaisseur": 9,
+      "points": [
+       {
+        "x": 180,
+        "y": 460
+       },
+       {
+        "x": 1440,
+        "y": 460
+       }
+      ]
+     },
+     {
+      "id": "voie-4",
+      "nom": "V2",
+      "couleur": "#b8322a",
+      "epaisseur": 12,
+      "points": [
+       {
+        "x": 180,
+        "y": 560
+       },
+       {
+        "x": 1100,
+        "y": 560
+       },
+       {
+        "x": 1440,
+        "y": 620
+       }
+      ]
+     }
+    ],
+    "zones": [
+     {
+      "id": "zone-1",
+      "nom": "RVB 50 m",
+      "couleur": "#33506b",
+      "voieId": "voie-3",
+      "debut": 240,
+      "fin": 390
+     },
+     {
+      "id": "zone-2",
+      "nom": "RR 14 m",
+      "couleur": "#d98b1e",
+      "voieId": "voie-3",
+      "debut": 390,
+      "fin": 450
+     },
+     {
+      "id": "zone-3",
+      "nom": "RVB 63 m",
+      "couleur": "#33506b",
+      "voieId": "voie-2",
+      "debut": 900,
+      "fin": 1080
+     },
+     {
+      "id": "zone-4",
+      "nom": "RVB 41 m",
+      "couleur": "#33506b",
+      "voieId": "voie-4",
+      "debut": 850,
+      "fin": 1050
+     }
+    ],
+    "appareils": [
+     {
+      "id": "bs-1",
+      "nom": "BS 1",
+      "pointe": {
+       "voieId": "voie-2",
+       "abscisse": 520
+      },
+      "talon": {
+       "voieId": "voie-3",
+       "abscisse": 590
+      },
+      "communication": null
+     },
+     {
+      "id": "bs-2",
+      "nom": "BS 2a",
+      "pointe": {
+       "voieId": "voie-3",
+       "abscisse": 700
+      },
+      "talon": {
+       "voieId": "voie-4",
+       "abscisse": 770
+      },
+      "communication": "com-1"
+     },
+     {
+      "id": "bs-3",
+      "nom": "BS 2b",
+      "pointe": {
+       "voieId": "voie-4",
+       "abscisse": 770
+      },
+      "talon": {
+       "voieId": "voie-3",
+       "abscisse": 700
+      },
+      "communication": "com-1"
+     }
+    ],
+    "textes": [
+     {
+      "id": "texte-1",
+      "texte": "Accès base arrière",
+      "x": 1200,
+      "y": 780,
+      "taille": 16,
+      "couleur": "#1c2430",
+      "gras": false
+     }
+    ],
+    "calquesImage": [
+     {
+      "id": "calque-1",
+      "nom": "Vue aérienne (fictive)",
+      "fond": {
+       "image": "data:image/jpeg;base64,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",
+       "largeur": 320,
+       "hauteur": 180,
+       "nomFichier": "vue-aerienne-fictive.jpg",
+       "page": null,
+       "nombrePages": null
+      },
+      "x": 810,
+      "y": 445,
+      "zoom": 5.1,
+      "rotation": -2.5,
+      "opacite": 0.7,
+      "visible": true
+     },
+     {
+      "id": "calque-2",
+      "nom": "Repérage (fictif)",
+      "fond": {
+       "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAABaCAIAAACwpMoFAAAAxUlEQVR42u3asQ0AIRADQaAuiqBsuoIePjg91kxOtEiXuO81G8H2mucrb///dvji2QQWGIERGIERGIERWGAERmAERmAERmCBEZgHdZuscPZNNlm4wQiMwAiMwAgsMAIjMAIjMAIjsMAIjMAITCWbrHT2TTZZuMEIjMAIjMAILDACIzACIzACI7DACIzACEwlm6x09k02WbjBCIzACIzACCwwAiMwAiMwAiOwwAiMwAhMJZusdPZNNlm4wQiMwAiMwAgsMCkudiEcCTG7SL0AAAAASUVORK5CYII=",
+       "largeur": 160,
+       "hauteur": 90,
+       "nomFichier": "reperage-fictif.png",
+       "page": null,
+       "nombrePages": null
+      },
+      "x": 800,
+      "y": 450,
+      "zoom": 10,
+      "rotation": 0,
+      "opacite": 0.4,
+      "visible": false
+     }
+    ]
+   }
+  }
+ ],
+ "synoptiques": [
+  {
+   "id": "synoptique-1",
+   "nom": "Nuit 1 — avec vue aérienne",
+   "origine": {
+    "planId": "plan-1",
+    "nomPlan": "Phase définitive",
+    "copieLe": "2026-09-29T15:00:00.000Z"
+   },
+   "t0": "2026-10-09T22:30",
+   "fin": 3360,
+   "cadrage": {
+    "x": 200,
+    "y": 180,
+    "largeur": 900,
+    "hauteur": 460
+   },
+   "largeur": 1600,
+   "hauteur": 900,
+   "fond": null,
+   "echelle": {
+    "pixelsParMetre": 4
+   },
+   "calqueEngins": {
+    "visible": true,
+    "verrouille": false
+   },
+   "calqueFleches": {
+    "visible": true,
+    "verrouille": false
+   },
+   "afficherLegende": true,
+   "bandeau": "",
+   "cartouche": {
+    "emetteur": "",
+    "typeDocument": "Synoptique",
+    "indice": "",
+    "date": "",
+    "etabliPar": "",
+    "validePar": "",
+    "approuvePar": "",
+    "modification": ""
+   },
+   "images": [
+    {
+     "id": "image-1",
+     "debut": 0,
+     "fin": 180,
+     "titre": "",
+     "heures": "plage",
+     "phasage": [],
+     "legendeMasquee": [],
+     "contenu": {
+      "extremites": {
+       "gauche": "Nord",
+       "droite": "Sud"
+      },
+      "calques": {
+       "fond": {
+        "visible": true,
+        "opacite": 1,
+        "verrouille": false
+       },
+       "cadres": {
+        "visible": true,
+        "verrouille": false
+       },
+       "voies": {
+        "visible": true,
+        "verrouille": false
+       },
+       "zones": {
+        "visible": true,
+        "verrouille": false
+       },
+       "appareils": {
+        "visible": true,
+        "verrouille": false
+       },
+       "textes": {
+        "visible": true,
+        "verrouille": false
+       }
+      },
+      "cadres": [
+       {
+        "id": "cadre-1",
+        "nom": "Stockage vieilles TBA",
+        "couleur": "#7a8a63",
+        "x": 300,
+        "y": 610,
+        "largeur": 360,
+        "hauteur": 60,
+        "pointille": true,
+        "rempli": true
+       }
+      ],
+      "voies": [
+       {
+        "id": "voie-1",
+        "nom": "V tiroir Nord",
+        "couleur": "#454f59",
+        "epaisseur": 9,
+        "points": [
+         {
+          "x": 180,
+          "y": 240
+         },
+         {
+          "x": 700,
+          "y": 240
+         },
+         {
+          "x": 760,
+          "y": 300
+         }
+        ]
+       },
+       {
+        "id": "voie-2",
+        "nom": "VC",
+        "couleur": "#454f59",
+        "epaisseur": 9,
+        "points": [
+         {
+          "x": 180,
+          "y": 360
+         },
+         {
+          "x": 1440,
+          "y": 360
+         }
+        ]
+       },
+       {
+        "id": "voie-3",
+        "nom": "V1",
+        "couleur": "#2f6fb0",
+        "epaisseur": 9,
+        "points": [
+         {
+          "x": 180,
+          "y": 460
+         },
+         {
+          "x": 1440,
+          "y": 460
+         }
+        ]
+       },
+       {
+        "id": "voie-4",
+        "nom": "V2",
+        "couleur": "#b8322a",
+        "epaisseur": 12,
+        "points": [
+         {
+          "x": 180,
+          "y": 560
+         },
+         {
+          "x": 1100,
+          "y": 560
+         },
+         {
+          "x": 1440,
+          "y": 620
+         }
+        ]
+       }
+      ],
+      "zones": [
+       {
+        "id": "zone-1",
+        "nom": "RVB 50 m",
+        "couleur": "#33506b",
+        "voieId": "voie-3",
+        "debut": 240,
+        "fin": 390
+       },
+       {
+        "id": "zone-2",
+        "nom": "RR 14 m",
+        "couleur": "#d98b1e",
+        "voieId": "voie-3",
+        "debut": 390,
+        "fin": 450
+       },
+       {
+        "id": "zone-3",
+        "nom": "RVB 63 m",
+        "couleur": "#33506b",
+        "voieId": "voie-2",
+        "debut": 900,
+        "fin": 1080
+       },
+       {
+        "id": "zone-4",
+        "nom": "RVB 41 m",
+        "couleur": "#33506b",
+        "voieId": "voie-4",
+        "debut": 850,
+        "fin": 1050
+       }
+      ],
+      "appareils": [
+       {
+        "id": "bs-1",
+        "nom": "BS 1",
+        "pointe": {
+         "voieId": "voie-2",
+         "abscisse": 520
+        },
+        "talon": {
+         "voieId": "voie-3",
+         "abscisse": 590
+        },
+        "communication": null
+       },
+       {
+        "id": "bs-2",
+        "nom": "BS 2a",
+        "pointe": {
+         "voieId": "voie-3",
+         "abscisse": 700
+        },
+        "talon": {
+         "voieId": "voie-4",
+         "abscisse": 770
+        },
+        "communication": "com-1"
+       },
+       {
+        "id": "bs-3",
+        "nom": "BS 2b",
+        "pointe": {
+         "voieId": "voie-4",
+         "abscisse": 770
+        },
+        "talon": {
+         "voieId": "voie-3",
+         "abscisse": 700
+        },
+        "communication": "com-1"
+       }
+      ],
+      "textes": [
+       {
+        "id": "texte-1",
+        "texte": "Accès base arrière",
+        "x": 1200,
+        "y": 780,
+        "taille": 16,
+        "couleur": "#1c2430",
+        "gras": false
+       }
+      ],
+      "engins": [
+       {
+        "id": "engin-1",
+        "typeId": "type-8",
+        "type": {
+         "categorie": "BML",
+         "modele": "Type 08-32U",
+         "longueur": 31,
+         "largeur": 3,
+         "couleur": "#ff9999"
+        },
+        "couleur": "#ff9999",
+        "numero": "",
+        "description": "",
+        "position": {
+         "genre": "voie",
+         "voieId": "voie-3",
+         "abscisse": 700
+        }
+       },
+       {
+        "id": "engin-2",
+        "typeId": "type-13",
+        "type": {
+         "categorie": "Pelle RR",
+         "modele": "CAT 323",
+         "longueur": 9.5,
+         "largeur": 3.2,
+         "couleur": "#e8a33d"
+        },
+        "couleur": "#e8a33d",
+        "numero": "3",
+        "description": "",
+        "position": {
+         "genre": "voie",
+         "voieId": "voie-4",
+         "abscisse": 300
+        }
+       },
+       {
+        "id": "engin-3",
+        "typeId": "type-13",
+        "type": {
+         "categorie": "Pelle RR",
+         "modele": "CAT 323",
+         "longueur": 9.5,
+         "largeur": 3.2,
+         "couleur": "#e8a33d"
+        },
+        "couleur": "#e8a33d",
+        "numero": "P4",
+        "description": "",
+        "position": {
+         "genre": "libre",
+         "x": 480,
+         "y": 640,
+         "angle": 30
+        }
+       }
+      ],
+      "rames": [
+       {
+        "id": "rame-1",
+        "nom": "Rame 1",
+        "numero": "T1",
+        "description": "",
+        "couleur": "#66ff99",
+        "voieId": "voie-2",
+        "abscisse": 600,
+        "sens": -1,
+        "vehicules": [
+         {
+          "typeId": "type-1",
+          "type": {
+           "categorie": "Loco",
+           "modele": "BB 61000",
+           "longueur": 14.5,
+           "largeur": 3,
+           "couleur": "#66ff99"
+          }
+         },
+         {
+          "typeId": "type-12",
+          "type": {
+           "categorie": "Wagon",
+           "modele": "R39",
+           "longueur": 19.9,
+           "largeur": 3,
+           "couleur": "#ff9933"
+          }
+         },
+         {
+          "typeId": "type-12",
+          "type": {
+           "categorie": "Wagon",
+           "modele": "R39",
+           "longueur": 19.9,
+           "largeur": 3,
+           "couleur": "#ff9933"
+          }
+         },
+         {
+          "typeId": "type-12",
+          "type": {
+           "categorie": "Wagon",
+           "modele": "R39",
+           "longueur": 19.9,
+           "largeur": 3,
+           "couleur": "#ff9933"
+          }
+         },
+         {
+          "typeId": "type-12",
+          "type": {
+           "categorie": "Wagon",
+           "modele": "R39",
+           "longueur": 19.9,
+           "largeur": 3,
+           "couleur": "#ff9933"
+          }
+         },
+         {
+          "typeId": "type-12",
+          "type": {
+           "categorie": "Wagon",
+           "modele": "R39",
+           "longueur": 19.9,
+           "largeur": 3,
+           "couleur": "#ff9933"
+          }
+         },
+         {
+          "typeId": "type-12",
+          "type": {
+           "categorie": "Wagon",
+           "modele": "R39",
+           "longueur": 19.9,
+           "largeur": 3,
+           "couleur": "#ff9933"
+          }
+         },
+         {
+          "typeId": "type-12",
+          "type": {
+           "categorie": "Wagon",
+           "modele": "R39",
+           "longueur": 19.9,
+           "largeur": 3,
+           "couleur": "#ff9933"
+          }
+         },
+         {
+          "typeId": "type-12",
+          "type": {
+           "categorie": "Wagon",
+           "modele": "R39",
+           "longueur": 19.9,
+           "largeur": 3,
+           "couleur": "#ff9933"
+          }
+         },
+         {
+          "typeId": "type-12",
+          "type": {
+           "categorie": "Wagon",
+           "modele": "R39",
+           "longueur": 19.9,
+           "largeur": 3,
+           "couleur": "#ff9933"
+          }
+         },
+         {
+          "typeId": "type-12",
+          "type": {
+           "categorie": "Wagon",
+           "modele": "R39",
+           "longueur": 19.9,
+           "largeur": 3,
+           "couleur": "#ff9933"
+          }
+         },
+         {
+          "typeId": "type-12",
+          "type": {
+           "categorie": "Wagon",
+           "modele": "R39",
+           "longueur": 19.9,
+           "largeur": 3,
+           "couleur": "#ff9933"
+          }
+         },
+         {
+          "typeId": "type-12",
+          "type": {
+           "categorie": "Wagon",
+           "modele": "R39",
+           "longueur": 19.9,
+           "largeur": 3,
+           "couleur": "#ff9933"
+          }
+         }
+        ]
+       }
+      ],
+      "etatsZones": {},
+      "fleches": []
+     }
+    },
+    {
+     "id": "image-2",
+     "debut": 180,
+     "fin": 360,
+     "titre": "",
+     "heures": "plage",
+     "phasage": [],
+     "legendeMasquee": [],
+     "contenu": {
+      "extremites": {
+       "gauche": "Nord",
+       "droite": "Sud"
+      },
+      "calques": {
+       "fond": {
+        "visible": true,
+        "opacite": 1,
+        "verrouille": false
+       },
+       "cadres": {
+        "visible": true,
+        "verrouille": false
+       },
+       "voies": {
+        "visible": true,
+        "verrouille": false
+       },
+       "zones": {
+        "visible": true,
+        "verrouille": false
+       },
+       "appareils": {
+        "visible": true,
+        "verrouille": false
+       },
+       "textes": {
+        "visible": true,
+        "verrouille": false
+       }
+      },
+      "cadres": [
+       {
+        "id": "cadre-1",
+        "nom": "Stockage vieilles TBA",
+        "couleur": "#7a8a63",
+        "x": 300,
+        "y": 610,
+        "largeur": 360,
+        "hauteur": 60,
+        "pointille": true,
+        "rempli": true
+       }
+      ],
+      "voies": [
+       {
+        "id": "voie-1",
+        "nom": "V tiroir Nord",
+        "couleur": "#454f59",
+        "epaisseur": 9,
+        "points": [
+         {
+          "x": 180,
+          "y": 240
+         },
+         {
+          "x": 700,
+          "y": 240
+         },
+         {
+          "x": 760,
+          "y": 300
+         }
+        ]
+       },
+       {
+        "id": "voie-2",
+        "nom": "VC",
+        "couleur": "#454f59",
+        "epaisseur": 9,
+        "points": [
+         {
+          "x": 180,
+          "y": 360
+         },
+         {
+          "x": 1440,
+          "y": 360
+         }
+        ]
+       },
+       {
+        "id": "voie-3",
+        "nom": "V1",
+        "couleur": "#2f6fb0",
+        "epaisseur": 9,
+        "points": [
+         {
+          "x": 180,
+          "y": 460
+         },
+         {
+          "x": 1440,
+          "y": 460
+         }
+        ]
+       },
+       {
+        "id": "voie-4",
+        "nom": "V2",
+        "couleur": "#b8322a",
+        "epaisseur": 12,
+        "points": [
+         {
+          "x": 180,
+          "y": 560
+         },
+         {
+          "x": 1100,
+          "y": 560
+         },
+         {
+          "x": 1440,
+          "y": 620
+         }
+        ]
+       }
+      ],
+      "zones": [
+       {
+        "id": "zone-1",
+        "nom": "RVB 50 m",
+        "couleur": "#33506b",
+        "voieId": "voie-3",
+        "debut": 240,
+        "fin": 390
+       },
+       {
+        "id": "zone-2",
+        "nom": "RR 14 m",
+        "couleur": "#d98b1e",
+        "voieId": "voie-3",
+        "debut": 390,
+        "fin": 450
+       },
+       {
+        "id": "zone-3",
+        "nom": "RVB 63 m",
+        "couleur": "#33506b",
+        "voieId": "voie-2",
+        "debut": 900,
+        "fin": 1080
+       },
+       {
+        "id": "zone-4",
+        "nom": "RVB 41 m",
+        "couleur": "#33506b",
+        "voieId": "voie-4",
+        "debut": 850,
+        "fin": 1050
+       }
+      ],
+      "appareils": [
+       {
+        "id": "bs-1",
+        "nom": "BS 1",
+        "pointe": {
+         "voieId": "voie-2",
+         "abscisse": 520
+        },
+        "talon": {
+         "voieId": "voie-3",
+         "abscisse": 590
+        },
+        "communication": null
+       },
+       {
+        "id": "bs-2",
+        "nom": "BS 2a",
+        "pointe": {
+         "voieId": "voie-3",
+         "abscisse": 700
+        },
+        "talon": {
+         "voieId": "voie-4",
+         "abscisse": 770
+        },
+        "communication": "com-1"
+       },
+       {
+        "id": "bs-3",
+        "nom": "BS 2b",
+        "pointe": {
+         "voieId": "voie-4",
+         "abscisse": 770
+        },
+        "talon": {
+         "voieId": "voie-3",
+         "abscisse": 700
+        },
+        "communication": "com-1"
+       }
+      ],
+      "textes": [
+       {
+        "id": "texte-1",
+        "texte": "Accès base arrière",
+        "x": 1200,
+        "y": 780,
+        "taille": 16,
+        "couleur": "#1c2430",
+        "gras": false
+       }
+      ],
+      "engins": [
+       {
+        "id": "engin-1",
+        "typeId": "type-8",
+        "type": {
+         "categorie": "BML",
+         "modele": "Type 08-32U",
+         "longueur": 31,
+         "largeur": 3,
+         "couleur": "#ff9999"
+        },
+        "couleur": "#ff9999",
+        "numero": "",
+        "description": "",
+        "position": {
+         "genre": "voie",
+         "voieId": "voie-3",
+         "abscisse": 700
+        }
+       },
+       {
+        "id": "engin-2",
+        "typeId": "type-13",
+        "type": {
+         "categorie": "Pelle RR",
+         "modele": "CAT 323",
+         "longueur": 9.5,
+         "largeur": 3.2,
+         "couleur": "#e8a33d"
+        },
+        "couleur": "#e8a33d",
+        "numero": "3",
+        "description": "",
+        "position": {
+         "genre": "voie",
+         "voieId": "voie-4",
+         "abscisse": 520
+        }
+       },
+       {
+        "id": "engin-3",
+        "typeId": "type-13",
+        "type": {
+         "categorie": "Pelle RR",
+         "modele": "CAT 323",
+         "longueur": 9.5,
+         "largeur": 3.2,
+         "couleur": "#e8a33d"
+        },
+        "couleur": "#e8a33d",
+        "numero": "P4",
+        "description": "",
+        "position": {
+         "genre": "libre",
+         "x": 480,
+         "y": 640,
+         "angle": 30
+        }
+       }
+      ],
+      "rames": [
+       {
+        "id": "rame-1",
+        "nom": "Rame 1",
+        "numero": "T1",
+        "description": "",
+        "couleur": "#66ff99",
+        "voieId": "voie-2",
+        "abscisse": 700,
+        "sens": -1,
+        "vehicules": [
+         {
+          "typeId": "type-1",
+          "type": {
+           "categorie": "Loco",
+           "modele": "BB 61000",
+           "longueur": 14.5,
+           "largeur": 3,
+           "couleur": "#66ff99"
+          }
+         },
+         {
+          "typeId": "type-12",
+          "type": {
+           "categorie": "Wagon",
+           "modele": "R39",
+           "longueur": 19.9,
+           "largeur": 3,
+           "couleur": "#ff9933"
+          }
+         },
+         {
+          "typeId": "type-12",
+          "type": {
+           "categorie": "Wagon",
+           "modele": "R39",
+           "longueur": 19.9,
+           "largeur": 3,
+           "couleur": "#ff9933"
+          }
+         },
+         {
+          "typeId": "type-12",
+          "type": {
+           "categorie": "Wagon",
+           "modele": "R39",
+           "longueur": 19.9,
+           "largeur": 3,
+           "couleur": "#ff9933"
+          }
+         },
+         {
+          "typeId": "type-12",
+          "type": {
+           "categorie": "Wagon",
+           "modele": "R39",
+           "longueur": 19.9,
+           "largeur": 3,
+           "couleur": "#ff9933"
+          }
+         },
+         {
+          "typeId": "type-12",
+          "type": {
+           "categorie": "Wagon",
+           "modele": "R39",
+           "longueur": 19.9,
+           "largeur": 3,
+           "couleur": "#ff9933"
+          }
+         },
+         {
+          "typeId": "type-12",
+          "type": {
+           "categorie": "Wagon",
+           "modele": "R39",
+           "longueur": 19.9,
+           "largeur": 3,
+           "couleur": "#ff9933"
+          }
+         },
+         {
+          "typeId": "type-12",
+          "type": {
+           "categorie": "Wagon",
+           "modele": "R39",
+           "longueur": 19.9,
+           "largeur": 3,
+           "couleur": "#ff9933"
+          }
+         },
+         {
+          "typeId": "type-12",
+          "type": {
+           "categorie": "Wagon",
+           "modele": "R39",
+           "longueur": 19.9,
+           "largeur": 3,
+           "couleur": "#ff9933"
+          }
+         },
+         {
+          "typeId": "type-12",
+          "type": {
+           "categorie": "Wagon",
+           "modele": "R39",
+           "longueur": 19.9,
+           "largeur": 3,
+           "couleur": "#ff9933"
+          }
+         },
+         {
+          "typeId": "type-12",
+          "type": {
+           "categorie": "Wagon",
+           "modele": "R39",
+           "longueur": 19.9,
+           "largeur": 3,
+           "couleur": "#ff9933"
+          }
+         },
+         {
+          "typeId": "type-12",
+          "type": {
+           "categorie": "Wagon",
+           "modele": "R39",
+           "longueur": 19.9,
+           "largeur": 3,
+           "couleur": "#ff9933"
+          }
+         },
+         {
+          "typeId": "type-12",
+          "type": {
+           "categorie": "Wagon",
+           "modele": "R39",
+           "longueur": 19.9,
+           "largeur": 3,
+           "couleur": "#ff9933"
+          }
+         }
+        ]
+       }
+      ],
+      "etatsZones": {},
+      "fleches": []
+     }
+    },
+    {
+     "id": "image-3",
+     "debut": 360,
+     "fin": 3360,
+     "titre": "",
+     "heures": "plage",
+     "phasage": [],
+     "legendeMasquee": [],
+     "contenu": {
+      "extremites": {
+       "gauche": "Nord",
+       "droite": "Sud"
+      },
+      "calques": {
+       "fond": {
+        "visible": true,
+        "opacite": 1,
+        "verrouille": false
+       },
+       "cadres": {
+        "visible": true,
+        "verrouille": false
+       },
+       "voies": {
+        "visible": true,
+        "verrouille": false
+       },
+       "zones": {
+        "visible": true,
+        "verrouille": false
+       },
+       "appareils": {
+        "visible": true,
+        "verrouille": false
+       },
+       "textes": {
+        "visible": true,
+        "verrouille": false
+       }
+      },
+      "cadres": [
+       {
+        "id": "cadre-1",
+        "nom": "Stockage vieilles TBA",
+        "couleur": "#7a8a63",
+        "x": 300,
+        "y": 610,
+        "largeur": 360,
+        "hauteur": 60,
+        "pointille": true,
+        "rempli": true
+       }
+      ],
+      "voies": [
+       {
+        "id": "voie-1",
+        "nom": "V tiroir Nord",
+        "couleur": "#454f59",
+        "epaisseur": 9,
+        "points": [
+         {
+          "x": 180,
+          "y": 240
+         },
+         {
+          "x": 700,
+          "y": 240
+         },
+         {
+          "x": 760,
+          "y": 300
+         }
+        ]
+       },
+       {
+        "id": "voie-2",
+        "nom": "VC",
+        "couleur": "#454f59",
+        "epaisseur": 9,
+        "points": [
+         {
+          "x": 180,
+          "y": 360
+         },
+         {
+          "x": 1440,
+          "y": 360
+         }
+        ]
+       },
+       {
+        "id": "voie-3",
+        "nom": "V1",
+        "couleur": "#2f6fb0",
+        "epaisseur": 9,
+        "points": [
+         {
+          "x": 180,
+          "y": 460
+         },
+         {
+          "x": 1440,
+          "y": 460
+         }
+        ]
+       },
+       {
+        "id": "voie-4",
+        "nom": "V2",
+        "couleur": "#b8322a",
+        "epaisseur": 12,
+        "points": [
+         {
+          "x": 180,
+          "y": 560
+         },
+         {
+          "x": 1100,
+          "y": 560
+         },
+         {
+          "x": 1440,
+          "y": 620
+         }
+        ]
+       }
+      ],
+      "zones": [
+       {
+        "id": "zone-1",
+        "nom": "RVB 50 m",
+        "couleur": "#33506b",
+        "voieId": "voie-3",
+        "debut": 240,
+        "fin": 390
+       },
+       {
+        "id": "zone-2",
+        "nom": "RR 14 m",
+        "couleur": "#d98b1e",
+        "voieId": "voie-3",
+        "debut": 390,
+        "fin": 450
+       },
+       {
+        "id": "zone-3",
+        "nom": "RVB 63 m",
+        "couleur": "#33506b",
+        "voieId": "voie-2",
+        "debut": 900,
+        "fin": 1080
+       },
+       {
+        "id": "zone-4",
+        "nom": "RVB 41 m",
+        "couleur": "#33506b",
+        "voieId": "voie-4",
+        "debut": 850,
+        "fin": 1050
+       }
+      ],
+      "appareils": [
+       {
+        "id": "bs-1",
+        "nom": "BS 1",
+        "pointe": {
+         "voieId": "voie-2",
+         "abscisse": 520
+        },
+        "talon": {
+         "voieId": "voie-3",
+         "abscisse": 590
+        },
+        "communication": null
+       },
+       {
+        "id": "bs-2",
+        "nom": "BS 2a",
+        "pointe": {
+         "voieId": "voie-3",
+         "abscisse": 700
+        },
+        "talon": {
+         "voieId": "voie-4",
+         "abscisse": 770
+        },
+        "communication": "com-1"
+       },
+       {
+        "id": "bs-3",
+        "nom": "BS 2b",
+        "pointe": {
+         "voieId": "voie-4",
+         "abscisse": 770
+        },
+        "talon": {
+         "voieId": "voie-3",
+         "abscisse": 700
+        },
+        "communication": "com-1"
+       }
+      ],
+      "textes": [
+       {
+        "id": "texte-1",
+        "texte": "Accès base arrière",
+        "x": 1200,
+        "y": 780,
+        "taille": 16,
+        "couleur": "#1c2430",
+        "gras": false
+       }
+      ],
+      "engins": [
+       {
+        "id": "engin-1",
+        "typeId": "type-8",
+        "type": {
+         "categorie": "BML",
+         "modele": "Type 08-32U",
+         "longueur": 31,
+         "largeur": 3,
+         "couleur": "#ff9999"
+        },
+        "couleur": "#ff9999",
+        "numero": "",
+        "description": "",
+        "position": {
+         "genre": "voie",
+         "voieId": "voie-3",
+         "abscisse": 700
+        }
+       },
+       {
+        "id": "engin-2",
+        "typeId": "type-13",
+        "type": {
+         "categorie": "Pelle RR",
+         "modele": "CAT 323",
+         "longueur": 9.5,
+         "largeur": 3.2,
+         "couleur": "#e8a33d"
+        },
+        "couleur": "#e8a33d",
+        "numero": "3",
+        "description": "",
+        "position": {
+         "genre": "voie",
+         "voieId": "voie-4",
+         "abscisse": 520
+        }
+       },
+       {
+        "id": "engin-3",
+        "typeId": "type-13",
+        "type": {
+         "categorie": "Pelle RR",
+         "modele": "CAT 323",
+         "longueur": 9.5,
+         "largeur": 3.2,
+         "couleur": "#e8a33d"
+        },
+        "couleur": "#e8a33d",
+        "numero": "P4",
+        "description": "",
+        "position": {
+         "genre": "libre",
+         "x": 480,
+         "y": 640,
+         "angle": 30
+        }
+       }
+      ],
+      "rames": [
+       {
+        "id": "rame-1",
+        "nom": "Rame 1",
+        "numero": "T1",
+        "description": "",
+        "couleur": "#66ff99",
+        "voieId": "voie-2",
+        "abscisse": 700,
+        "sens": -1,
+        "vehicules": [
+         {
+          "typeId": "type-1",
+          "type": {
+           "categorie": "Loco",
+           "modele": "BB 61000",
+           "longueur": 14.5,
+           "largeur": 3,
+           "couleur": "#66ff99"
+          }
+         },
+         {
+          "typeId": "type-12",
+          "type": {
+           "categorie": "Wagon",
+           "modele": "R39",
+           "longueur": 19.9,
+           "largeur": 3,
+           "couleur": "#ff9933"
+          }
+         },
+         {
+          "typeId": "type-12",
+          "type": {
+           "categorie": "Wagon",
+           "modele": "R39",
+           "longueur": 19.9,
+           "largeur": 3,
+           "couleur": "#ff9933"
+          }
+         },
+         {
+          "typeId": "type-12",
+          "type": {
+           "categorie": "Wagon",
+           "modele": "R39",
+           "longueur": 19.9,
+           "largeur": 3,
+           "couleur": "#ff9933"
+          }
+         },
+         {
+          "typeId": "type-12",
+          "type": {
+           "categorie": "Wagon",
+           "modele": "R39",
+           "longueur": 19.9,
+           "largeur": 3,
+           "couleur": "#ff9933"
+          }
+         },
+         {
+          "typeId": "type-12",
+          "type": {
+           "categorie": "Wagon",
+           "modele": "R39",
+           "longueur": 19.9,
+           "largeur": 3,
+           "couleur": "#ff9933"
+          }
+         },
+         {
+          "typeId": "type-12",
+          "type": {
+           "categorie": "Wagon",
+           "modele": "R39",
+           "longueur": 19.9,
+           "largeur": 3,
+           "couleur": "#ff9933"
+          }
+         },
+         {
+          "typeId": "type-12",
+          "type": {
+           "categorie": "Wagon",
+           "modele": "R39",
+           "longueur": 19.9,
+           "largeur": 3,
+           "couleur": "#ff9933"
+          }
+         },
+         {
+          "typeId": "type-12",
+          "type": {
+           "categorie": "Wagon",
+           "modele": "R39",
+           "longueur": 19.9,
+           "largeur": 3,
+           "couleur": "#ff9933"
+          }
+         },
+         {
+          "typeId": "type-12",
+          "type": {
+           "categorie": "Wagon",
+           "modele": "R39",
+           "longueur": 19.9,
+           "largeur": 3,
+           "couleur": "#ff9933"
+          }
+         },
+         {
+          "typeId": "type-12",
+          "type": {
+           "categorie": "Wagon",
+           "modele": "R39",
+           "longueur": 19.9,
+           "largeur": 3,
+           "couleur": "#ff9933"
+          }
+         },
+         {
+          "typeId": "type-12",
+          "type": {
+           "categorie": "Wagon",
+           "modele": "R39",
+           "longueur": 19.9,
+           "largeur": 3,
+           "couleur": "#ff9933"
+          }
+         },
+         {
+          "typeId": "type-12",
+          "type": {
+           "categorie": "Wagon",
+           "modele": "R39",
+           "longueur": 19.9,
+           "largeur": 3,
+           "couleur": "#ff9933"
+          }
+         }
+        ]
+       }
+      ],
+      "etatsZones": {},
+      "fleches": []
+     }
+    }
+   ],
+   "calquesImage": [
+    {
+     "id": "calque-1",
+     "nom": "Vue aérienne (fictive)",
+     "fond": {
+      "image": "data:image/jpeg;base64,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",
+      "largeur": 320,
+      "hauteur": 180,
+      "nomFichier": "vue-aerienne-fictive.jpg",
+      "page": null,
+      "nombrePages": null
+     },
+     "x": 810,
+     "y": 445,
+     "zoom": 5.1,
+     "rotation": -2.5,
+     "opacite": 0.55,
+     "visible": true
+    },
+    {
+     "id": "calque-2",
+     "nom": "Repérage (fictif)",
+     "fond": {
+      "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAABaCAIAAACwpMoFAAAAxUlEQVR42u3asQ0AIRADQaAuiqBsuoIePjg91kxOtEiXuO81G8H2mucrb///dvji2QQWGIERGIERGIERWGAERmAERmAERmCBEZgHdZuscPZNNlm4wQiMwAiMwAgsMAIjMAIjMAIjsMAIjMAITCWbrHT2TTZZuMEIjMAIjMAILDACIzACIzACI7DACIzACEwlm6x09k02WbjBCIzACIzACCwwAiMwAiMwAiOwwAiMwAhMJZusdPZNNlm4wQiMwAiMwAgsMCkudiEcCTG7SL0AAAAASUVORK5CYII=",
+      "largeur": 160,
+      "hauteur": 90,
+      "nomFichier": "reperage-fictif.png",
+      "page": null,
+      "nombrePages": null
+     },
+     "x": 800,
+     "y": 450,
+     "zoom": 10,
+     "rotation": 0,
+     "opacite": 0.4,
+     "visible": false
+    }
+   ]
+  }
+ ],
+ "catalogue": [
+  {
+   "id": "type-1",
+   "categorie": "Loco",
+   "modele": "BB 61000",
+   "longueur": 14.5,
+   "largeur": 3,
+   "couleur": "#66ff99"
+  },
+  {
+   "id": "type-2",
+   "categorie": "Loco",
+   "modele": "V211",
+   "longueur": 12.3,
+   "largeur": 3,
+   "couleur": "#66ff99"
+  },
+  {
+   "id": "type-3",
+   "categorie": "Ballastière",
+   "modele": "D12",
+   "longueur": 14,
+   "largeur": 3,
+   "couleur": "#ff9933"
+  },
+  {
+   "id": "type-4",
+   "categorie": "Ballastière",
+   "modele": "Ex 100",
+   "longueur": 15.64,
+   "largeur": 3,
+   "couleur": "#ff9933"
+  },
+  {
+   "id": "type-5",
+   "categorie": "Ballastière",
+   "modele": "C12",
+   "longueur": 9.64,
+   "largeur": 3,
+   "couleur": "#ff9933"
+  },
+  {
+   "id": "type-6",
+   "categorie": "Bigrue",
+   "modele": "Type DGS82BG",
+   "longueur": 32.6,
+   "largeur": 3,
+   "couleur": "#ccccff"
+  },
+  {
+   "id": "type-7",
+   "categorie": "Bigrue",
+   "modele": "Socofer",
+   "longueur": 19.9,
+   "largeur": 3,
+   "couleur": "#ccccff"
+  },
+  {
+   "id": "type-8",
+   "categorie": "BML",
+   "modele": "Type 08-32U",
+   "longueur": 31,
+   "largeur": 3,
+   "couleur": "#ff9999"
+  },
+  {
+   "id": "type-9",
+   "categorie": "BML",
+   "modele": "Type 08 GV",
+   "longueur": 31.5,
+   "largeur": 3,
+   "couleur": "#ff9999"
+  },
+  {
+   "id": "type-10",
+   "categorie": "BML",
+   "modele": "Type 108-32 U",
+   "longueur": 32.8,
+   "largeur": 3,
+   "couleur": "#ff9999"
+  },
+  {
+   "id": "type-11",
+   "categorie": "Stabilisateur",
+   "modele": "Type DGS82",
+   "longueur": 32.8,
+   "largeur": 3,
+   "couleur": "#3399ff"
+  },
+  {
+   "id": "type-12",
+   "categorie": "Wagon",
+   "modele": "R39",
+   "longueur": 19.9,
+   "largeur": 3,
+   "couleur": "#ff9933"
+  },
+  {
+   "id": "type-13",
+   "categorie": "Pelle RR",
+   "modele": "CAT 323",
+   "longueur": 9.5,
+   "largeur": 3.2,
+   "couleur": "#e8a33d"
+  }
+ ],
+ "etatsVoie": [
+  {
+   "id": "etat-1",
+   "nom": "Avant travaux",
+   "rendu": "zone",
+   "couleur": "#33506b",
+   "voile": false
+  },
+  {
+   "id": "etat-2",
+   "nom": "Déposée",
+   "rendu": "ballast",
+   "couleur": "#9a9893",
+   "voile": false
+  },
+  {
+   "id": "etat-3",
+   "nom": "Déballastée",
+   "rendu": "aplat",
+   "couleur": "#f4b183",
+   "voile": false
+  },
+  {
+   "id": "etat-4",
+   "nom": "Sous-couche ballast",
+   "rendu": "aplat",
+   "couleur": "#a07c52",
+   "voile": false
+  },
+  {
+   "id": "etat-5",
+   "nom": "Voie neuve posée",
+   "rendu": "ballast",
+   "couleur": "#e8dc3c",
+   "voile": true
+  }
+ ],
+ "typesFleches": [
+  {
+   "id": "type-fleche-1",
+   "nom": "Sens de travail",
+   "couleur": "#e0201b",
+   "epaisseur": 2,
+   "trait": "plein",
+   "pointes": "fin"
+  },
+  {
+   "id": "type-fleche-2",
+   "nom": "Sens avancement TTX",
+   "couleur": "#4472c4",
+   "epaisseur": 12,
+   "trait": "plein",
+   "pointes": "fin"
+  },
+  {
+   "id": "type-fleche-3",
+   "nom": "Cheminement",
+   "couleur": "#d633c7",
+   "epaisseur": 3,
+   "trait": "plein",
+   "pointes": "fin"
+  },
+  {
+   "id": "type-fleche-4",
+   "nom": "Cheminement retour",
+   "couleur": "#d633c7",
+   "epaisseur": 3,
+   "trait": "pointilles",
+   "pointes": "fin"
+  },
+  {
+   "id": "type-fleche-5",
+   "nom": "Chemin de roule",
+   "couleur": "#e0201b",
+   "epaisseur": 2,
+   "trait": "double",
+   "pointes": "aucune"
+  }
+ ],
+ "etatsExploitation": [
+  {
+   "id": "exploitation-1",
+   "nom": "Interceptée",
+   "couleur": "#b0177a"
+  },
+  {
+   "id": "exploitation-2",
+   "nom": "Annoncée",
+   "couleur": "#ee7a00"
+  },
+  {
+   "id": "exploitation-3",
+   "nom": "Simultanée",
+   "couleur": "#1a73c8"
+  },
+  {
+   "id": "exploitation-4",
+   "nom": "Restituée",
+   "couleur": "#2e8b3a"
+  }
+ ]
+}

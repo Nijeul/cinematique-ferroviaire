@@ -70,9 +70,15 @@ import { lireInstant } from './temps.ts'
 // facultative ; absente, les numéros sont affichés. Coin de l'échelle
 // graphique (`coinEchelle`), facultatif ; absent ou illisible, en bas à
 // droite.
+// Version 7 (complément « calques de fond ») : calques de fond ajoutés à
+// chaque plan et copiés dans chaque synoptique (`calquesImage` : image,
+// position, zoom, rotation, opacité, affichage). Une version 6 s'ouvre
+// toujours, sans aucun changement : plans et synoptiques sans calque ajouté.
+// Une version plus ancienne de l'application refuse d'ouvrir une version 7 :
+// elle ne peut donc pas perdre les calques en réenregistrant le chantier.
 
 export const FORMAT_CHANTIER = 'cinematique-ferroviaire/chantier'
-export const VERSION_CHANTIER = 6
+export const VERSION_CHANTIER = 7
 const EXTENSION_CHANTIER = '.chantier.json'
 
 export function serialiserChantier(c: Chantier): string {
@@ -242,11 +248,19 @@ function lireSynoptique(
   if (typeof brut.t0 !== 'string' || lireInstant(brut.t0) === null) erreurs.push(`${libelle} : heure de début illisible.`)
   if (!estNombre(brut.fin) || brut.fin <= 0) erreurs.push(`${libelle} : la fin doit être après le début.`)
   // Le fond, l'échelle et la taille se vérifient comme ceux d'un plan.
-  const plan = lireCorpsProjet({ nom: '', largeur: brut.largeur, hauteur: brut.hauteur, fond: brut.fond, echelle: brut.echelle, voies: [] })
+  const plan = lireCorpsProjet({
+    nom: '',
+    largeur: brut.largeur,
+    hauteur: brut.hauteur,
+    fond: brut.fond,
+    calquesImage: brut.calquesImage,
+    echelle: brut.echelle,
+    voies: [],
+  })
   if (!plan.ok) erreurs.push(...plan.erreurs.map((e) => `${libelle} : ${e}`))
   if (erreurs.length > avant || !plan.ok) return null
 
-  const { largeur, hauteur, fond, echelle } = plan.projet
+  const { largeur, hauteur, fond, calquesImage, echelle } = plan.projet
   const cadrage = lireCadrage(brut.cadrage ?? null, largeur, hauteur)
   if (cadrage === undefined) erreurs.push(`${libelle} : le cadrage ne montre rien du plan ou est illisible.`)
 
@@ -314,6 +328,7 @@ function lireSynoptique(
     largeur,
     hauteur,
     fond,
+    calquesImage,
     echelle,
     calqueEngins: lireCalque(brut.calqueEngins, CALQUE_ENGINS_PAR_DEFAUT),
     calqueFleches: lireCalque(brut.calqueFleches, CALQUE_FLECHES_PAR_DEFAUT),

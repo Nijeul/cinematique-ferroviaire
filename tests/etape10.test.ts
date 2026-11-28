@@ -350,11 +350,11 @@ describe('rame et cadrage : les wagons restent visibles', () => {
 })
 
 describe('fichier de chantier version 6 et migrations', () => {
-  it('écrit la version 6 et relit tout à l’identique (exploitation, commentaires, coupes, calques)', () => {
+  it('écrit la version courante et relit tout à l’identique (exploitation, commentaires, coupes, calques)', () => {
     const c = fixture()
-    expect(VERSION_CHANTIER).toBe(6)
+    expect(VERSION_CHANTIER).toBeGreaterThanOrEqual(6)
     const texte = serialiserChantier(c)
-    expect(JSON.parse(texte).version).toBe(6)
+    expect(JSON.parse(texte).version).toBe(VERSION_CHANTIER)
     const relu = lireChantier(texte)
     expect(relu.ok && relu.chantier).toEqual(c)
     const s = synoptique(c, 'synoptique-4')

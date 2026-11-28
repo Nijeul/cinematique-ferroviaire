@@ -13,8 +13,18 @@ import {
   supprimerEtape,
 } from '../plan/planche.ts'
 import { COIN_ECHELLE_PAR_DEFAUT, COINS_ECHELLE, estCoinEchelle, modifierCoinEchelle } from '../plan/coinEchelle.ts'
-import { modifierOpaciteFond, pourcentOpaciteFond } from '../plan/fondSynoptique.ts'
+import {
+  afficherCalqueSynoptique,
+  differenceCalquesDuPlan,
+  modifierOpaciteCalqueSynoptique,
+  reprendreCalquesDuPlan,
+  modifierOpaciteFond,
+  pourcentBorne,
+  pourcentOpaciteFond,
+  texteCalquesSynoptique,
+} from '../plan/fondSynoptique.ts'
 import { modifierNumerosEngins } from '../plan/numerosEngins.ts'
+import type { Projet } from '../plan/projet.ts'
 import type { HeuresCreneau, Synoptique } from '../plan/synoptique.ts'
 import { afficherToutesLesZones, afficherZone, texteZonesAffichees, zonesDuSynoptique } from '../plan/zonesAffichees.ts'
 import { COULEURS } from './couleurs.ts'
@@ -498,8 +508,9 @@ export function PanneauZonesAffichees(props: { synoptique: Synoptique; modifier:
 // travail, la planche, les vignettes et les exports). Le plan d'origine ne
 // change pas. Une série de mouvements du curseur (un glissé) s'annule d'un
 // seul Ctrl+Z ; un nouveau glissé est une nouvelle étape.
-export function PanneauFondSynoptique(props: { synoptique: Synoptique; index: number; modifier: Modifier }) {
-  const { synoptique: s, index, modifier } = props
+export function PanneauFondSynoptique(props: { synoptique: Synoptique; index: number; modifier: Modifier; plan: Projet | null }) {
+  const { synoptique: s, index, modifier, plan } = props
+  const difference = differenceCalquesDuPlan(s, plan)
   const glisse = useRef(0)
   const pourcent = pourcentOpaciteFond(s, index)
   const sansFond = !s.fond?.image
@@ -530,7 +541,87 @@ export function PanneauFondSynoptique(props: { synoptique: Synoptique; index: nu
           ? "Ce synoptique n'a pas de fond de plan."
           : `Pour toutes les images de ce synoptique et ses exports. Le plan « ${s.origine.nomPlan} » ne change pas.`}
       </p>
+      {s.calquesImage.length > 0 && <CalquesDuSynoptique synoptique={s} modifier={modifier} />}
+      {plan && difference && (
+        <div data-testid="reprendre-calques">
+          <p style={styles.discret}>
+            {difference} Ce synoptique garde sa copie tant que vous ne la reprenez pas.
+          </p>
+          <button
+            style={styles.petitBouton}
+            title={`Copie les calques de fond du plan « ${s.origine.nomPlan} » et leur calage dans ce synoptique (Ctrl+Z pour revenir en arrière)`}
+            onClick={() => modifier(reprendreCalquesDuPlan(s, plan))}
+          >
+            Reprendre les calques du plan
+          </button>
+        </div>
+      )}
     </Section>
+  )
+}
+
+// Calques de fond ajoutés au plan (vue aérienne…), copiés dans le synoptique
+// avec leur calage : chacun s'affiche ou se masque, et a son opacité, pour
+// toutes les images. Le calage (position, zoom, rotation) se règle sur le plan.
+function CalquesDuSynoptique(props: { synoptique: Synoptique; modifier: Modifier }) {
+  const { synoptique: s, modifier } = props
+  const glisse = useRef(0)
+  // Du dessus vers le dessous, comme dans le panneau du plan.
+  const pile = [...s.calquesImage].reverse()
+  return (
+    <div data-testid="calques-du-synoptique">
+      <p style={{ ...styles.ligne, fontWeight: 600, marginTop: 10 }}>Calques de fond · {texteCalquesSynoptique(s)}</p>
+      <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+        {pile.map((calque) => {
+          const pourcent = pourcentBorne(calque.opacite * 100)
+          return (
+            <li key={calque.id} style={{ margin: '4px 0' }} data-testid="ligne-calque-synoptique" data-calque={calque.nom}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13 }}>
+                <input
+                  type="checkbox"
+                  checked={calque.visible}
+                  aria-label={`Afficher le calque « ${calque.nom} »`}
+                  onChange={(e) => modifier(afficherCalqueSynoptique(s, calque.id, e.target.checked))}
+                />
+                <span
+                  style={{
+                    flex: 1,
+                    minWidth: 0,
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                    color: calque.visible ? undefined : COULEURS.discret,
+                  }}
+                >
+                  {calque.nom || 'Calque sans nom'}
+                  {!calque.fond.image && ' (image à réimporter sur le plan)'}
+                </span>
+              </label>
+              <label style={{ ...styles.ligne, margin: '2px 0 0 22px' }}>
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={pourcent}
+                  disabled={!calque.visible}
+                  aria-label={`Opacité du calque « ${calque.nom} »`}
+                  style={{ flex: 1, minWidth: 0 }}
+                  onPointerDown={() => {
+                    glisse.current += 1
+                  }}
+                  onChange={(e) =>
+                    modifier(modifierOpaciteCalqueSynoptique(s, calque.id, Number(e.target.value)), `opacite-calque:${calque.id}:${glisse.current}`)
+                  }
+                />
+                <span style={{ width: 44, textAlign: 'right', whiteSpace: 'nowrap' }}>{pourcent} %</span>
+              </label>
+            </li>
+          )
+        })}
+      </ul>
+      <p style={styles.discret}>Pour toutes les images de ce synoptique et ses exports. La position, le zoom et la rotation se calent sur le plan.</p>
+    </div>
   )
 }
 

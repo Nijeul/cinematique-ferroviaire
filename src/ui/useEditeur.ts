@@ -8,12 +8,13 @@ import { annuler, creerHistorique, enregistrer, peutAnnuler, peutRetablir, retab
 import { avisEnginsRetires, lireProjet } from '../plan/lecture.ts'
 import { nomDeFichier, serialiserProjet, type Point, type Projet } from '../plan/projet.ts'
 import type { Vue } from '../plan/vue.ts'
-import { fermerPdf, ouvrirFond, rendrePage, type PdfOuvert } from './fondDePlan.ts'
+import { ajouterCalqueImage } from '../plan/calquesImage.ts'
+import { fermerPdf, ouvrirCalque, ouvrirFond, rendrePage, type PdfOuvert } from './fondDePlan.ts'
 import { telecharger } from './navigateur.ts'
 
 // L'état de l'éditeur d'un plan et toutes ses actions : projet et historique,
-// outil, sélection, tracé ou pose en cours, vue, fond PDF ouvert, messages,
-// raccourcis. Le plan vient du chantier ; chaque changement lui est renvoyé
+// outil, sélection, tracé ou pose en cours, calage d'un calque de fond, vue,
+// fond PDF ouvert, messages, raccourcis. Le plan vient du chantier ; chaque changement lui est renvoyé
 // (`surChangement`), et c'est le chantier qui l'enregistre dans le navigateur.
 // `suspendu` : une fenêtre est ouverte par-dessus, les raccourcis se taisent.
 
@@ -71,9 +72,13 @@ export function useEditeur(projetInitial: Projet, surChangement: (projet: Projet
   const [pdf, setPdf] = useState<PdfOuvert | null>(null)
   const [occupe, setOccupe] = useState<string | null>(null)
   const [message, setMessage] = useState<Message | null>(null)
+  // Calque de fond ajouté en cours de calage (glisser, poignées, champs du panneau).
+  const [calageBrut, setCalage] = useState<string | null>(null)
   const jetonPage = useRef(0)
 
   const projet = historique.present
+  // Calage d'un calque qui n'existe plus (après Annuler…) : abandonné.
+  const calage = calageBrut && projet.calquesImage.some((c) => c.id === calageBrut) ? calageBrut : null
 
   // Une sélection qui ne correspond plus à rien (après Annuler…) est ignorée.
   const selection: Selection = (() => {
@@ -128,7 +133,17 @@ export function useEditeur(projetInitial: Projet, surChangement: (projet: Projet
   const choisirOutil = (nouvel: Outil) => {
     if (trace) terminer(0)
     setPose(null)
+    setCalage(null)
     setOutil(nouvel)
+  }
+
+  // Calage d'un calque de fond : le calque se glisse sur le plan, ses
+  // poignées règlent zoom et rotation. Les outils se taisent pendant ce temps.
+  const caler = (id: string | null) => {
+    if (id && trace) terminer(0)
+    setPose(null)
+    if (id) setSelection(null)
+    setCalage(id)
   }
 
   // Clic avec l'outil Zone, Appareil (BS) ou Communication : le premier clic
@@ -291,7 +306,8 @@ export function useEditeur(projetInitial: Projet, surChangement: (projet: Projet
           terminer(0)
         }
       } else if (e.key === 'Escape') {
-        if (trace) setTrace(null)
+        if (calage) setCalage(null)
+        else if (trace) setTrace(null)
         else if (poseValide) setPose(null)
         else setSelection(null)
       } else if (e.key === 'Delete' || e.key === 'Backspace') {
@@ -359,6 +375,27 @@ export function useEditeur(projetInitial: Projet, surChangement: (projet: Projet
       if (jeton === jetonPage.current) erreur(`Impossible d'afficher la page ${page} : ${(e as Error).message}`)
     } finally {
       if (jeton === jetonPage.current) setOccupe(null)
+    }
+  }
+
+  // « Ajouter un calque… » : l'image (ou la page 1 d'un PDF) devient un
+  // calque posé au-dessus des autres, ajusté au plan, prêt à caler.
+  const importerCalque = async (fichier: File) => {
+    setOccupe('Lecture du calque…')
+    try {
+      const { fond, nombrePages } = await ouvrirCalque(fichier)
+      const { id } = ajouterCalqueImage(projet, fond)
+      modifier((p) => ajouterCalqueImage(p, fond).plan)
+      caler(id)
+      const pages = nombrePages && nombrePages > 1 ? `PDF de ${nombrePages} pages : la page 1 est importée. ` : ''
+      setMessage({
+        genre: 'info',
+        texte: `${pages}Calque « ${fichier.name} » ajouté : glissez-le pour le placer, poignées pour le zoom et la rotation, ou tapez les valeurs dans le panneau. Ctrl+Z pour revenir en arrière.`,
+      })
+    } catch (e) {
+      erreur(`Impossible de lire « ${fichier.name} » : ${(e as Error).message}`)
+    } finally {
+      setOccupe(null)
     }
   }
 
@@ -432,6 +469,9 @@ export function useEditeur(projetInitial: Projet, surChangement: (projet: Projet
     message,
     setMessage,
     importerFond,
+    importerCalque,
+    calage,
+    caler,
     changerPage,
     retirerFondPdf,
     ouvrirProjet,

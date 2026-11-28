@@ -57,11 +57,16 @@ Le commanditaire fait le contrôle visuel — c'est le cœur de la méthode.
 ```
 src/
   plan/       modèle du plan (sans aucun engin), du chantier et du synoptique, lecture des
-              fichiers (plan, chantier — version 6) et migrations (engins retirés des plans
+              fichiers (plan — version 5, chantier — version 7) et migrations (engins retirés des plans
               enregistrés avant la correction de l'étape 5 ; chantiers et synoptiques des
-              étapes 4 à 7 complétés), temps (minutes depuis T0 → « Ve/Sa 01h30 », et heures tapées « 22h30 – 01h15 » → minutes), adresses
+              étapes 4 à 7 complétés ; plans et synoptiques sans calque de fond ajouté avant
+              la version 7), temps (minutes depuis T0 → « Ve/Sa 01h30 », et heures tapées « 22h30 – 01h15 » → minutes), adresses
               des écrans, vue et cadrage, géométrie du tracé et le long des voies (dont le
               tracé parallèle et la voie prolongée au-delà de ses bouts, trace.ts), zones / appareils / cadres / textes, échelle,
+              calques de fond ajoutés à un plan (vue aérienne…) : ajouter, renommer, monter /
+              descendre, supprimer, calage (position du centre, zoom, rotation autour du
+              centre, opacité) borné, transformation, poignées de zoom et de rotation, taille
+              maximale d'une image importée (calquesImage.ts),
               catalogue d'engins (liste par défaut dans catalogue.ts), engins et rames à
               l'échelle posés dans les images d'un synoptique, avec leur description pour la
               légende, leur débordement au-delà d'un bout de voie (au moins 10 m restent
@@ -76,7 +81,9 @@ src/
               PHASAGE ; touches, texte appliqué ou refusé, place du champ, texte sous le
               pointeur (textesPlanche.ts), coupes de tronçonnage des zones (coupes.ts), zones
               affichées ou masquées de chaque synoptique (zonesAffichees.ts), opacité du
-              fond de plan d'un synoptique, écrite dans toutes ses images (fondSynoptique.ts),
+              fond de plan d'un synoptique, écrite dans toutes ses images, et calques de fond
+              du synoptique affichés ou masqués, leur opacité, « Reprendre les calques du
+              plan » (fondSynoptique.ts),
               numéros des engins affichés ou non sur les images (numerosEngins.ts), coin de
               l'échelle graphique de chaque synoptique et place de la barre dans le plan, sous
               les repères Nord / Sud (coinEchelle.ts), légende de
@@ -85,7 +92,7 @@ src/
               (planche.ts), cartouche de la page de garde (cartouche.ts), exports : choix
               des images, planche ajustée dans la page, zones de texte PowerPoint à leur
               place, page de garde, nom du fichier (export.ts), mémoire en ligne : fonds
-              extraits du chantier et réinjectés, empreinte, fichiers inutiles (fondsEnLigne.ts),
+              (et images des calques de fond) extraits du chantier et réinjectés, empreinte, fichiers inutiles (fondsEnLigne.ts),
               décisions de synchronisation (à envoyer, à récupérer, conflit, reprise d'un
               navigateur), textes et erreurs en français (synchro.ts), détection sous le
               pointeur, annuler (ni React ni DOM, testé)
@@ -102,18 +109,22 @@ src/
               d'exploitation et des coupes (DessinExploitation), des commentaires
               (DessinCommentaires), champ de saisie d'un texte de la planche ouvert à sa place
               au double-clic (ChampSurPlanche) et de la
-              planche entière avec sa légende (Planche), panneau Calques du plan, édition de
+              planche entière avec sa légende (Planche), dessin des calques de fond ajoutés
+              (DessinCalquesImage, dans DessinPlan), panneau Calques du plan avec les calques
+              de fond ajoutés et leur calage (champs, Réinitialiser, suppression confirmée),
+              calage à la souris sur le plan de travail (glisser, poignées, Ctrl+molette ;
+              PlanDeTravail), édition de
               l'image courante d'un synoptique (useEditeurImage, ImageDeTravail,
               PanneauEngins, PanneauFleches, PanneauCommentaires, PanneauExploitation,
               PanneauImage : zone choisie et ses coupes, créneau, phasage, légende, zones
-              affichées, opacité du fond, numéros des engins), fenêtres « Exporter… » et cartouche (FenetreExport), rendu d'une
+              affichées, opacité du fond et calques de fond, numéros des engins), fenêtres « Exporter… » et cartouche (FenetreExport), rendu d'une
               planche en image pour les exports, avec le même dessin que l'écran
               (rendrePlanche), export image après image (exporter), connexion, nouveau mot de
               passe et compte non membre (EcranConnexion), page Équipe (EcranEquipe), mémoire
               des chantiers en ligne ou dans ce navigateur (memoire.ts), enregistrement et
               conflits du chantier ouvert (useChantier), et accès au navigateur (IndexedDB :
-              copie de secours des chantiers et fiches de synchronisation, pdf.js,
-              téléchargement)
+              copie de secours des chantiers et fiches de synchronisation, pdf.js, image d'un
+              calque réduite à l'import (fondDePlan), téléchargement)
 fixtures/     jeux de données d'exemple, anonymisés (dont un plan des étapes 2-3 et un
               chantier avec plans à l'échelle sans engins, un synoptique dont les images
               portent des engins et une rame à des positions différentes, un synoptique de
@@ -121,7 +132,9 @@ fixtures/     jeux de données d'exemple, anonymisés (dont un plan des étapes 
               un synoptique de 2 images avec des flèches de chaque type, des engins numérotés
               avec description, une rame « TTX 1 » et un cartouche aux valeurs fictives, et
               un synoptique de 2 images avec voies interceptée / annoncée / simultanée,
-              commentaires et coupes de tronçonnage)
+              commentaires et coupes de tronçonnage ; et un chantier en version 7 dont le plan
+              et un synoptique portent deux calques de fond : une vue aérienne et un
+              quadrillage, images générées, sans donnée réelle)
 sources/      synoptiques réels fournis par le commanditaire (facultatif, jamais versionnés :
               données réelles ; il importe ses propres plans dans l'application)
 supabase/     migrations SQL du projet Supabase (tables membres et chantiers, règles

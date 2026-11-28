@@ -3,6 +3,8 @@
 // textes. Coordonnées en pixels de l'image de fond, origine en haut à gauche.
 // Ni React ni DOM ici : tout est testable sans navigateur.
 
+import type { CalqueImage } from './calquesImage.ts'
+
 export type Point = { x: number; y: number }
 
 export type Voie = {
@@ -108,6 +110,10 @@ export type Projet = {
   largeur: number
   hauteur: number
   fond: Fond | null
+  // Calques de fond ajoutés (vue aérienne…), du dessous vers le dessus, posés
+  // sur le fond principal (voir calquesImage.ts) ; vide pour les plans
+  // enregistrés avant leur arrivée.
+  calquesImage: CalqueImage[]
   echelle: Echelle | null
   extremites: Extremites
   calques: Calques
@@ -123,9 +129,10 @@ export type Projet = {
 // textes et extrémités (étape 3). Version 4 : échelle (étape 5). Les
 // fichiers de version 4 enregistrés avant la correction de l'étape 5
 // pouvaient contenir des engins : ils en sont retirés à la lecture, car les
-// engins se posent désormais dans les synoptiques.
+// engins se posent désormais dans les synoptiques. Version 5 : calques de
+// fond ajoutés (`calquesImage`) ; une version 4 s'ouvre sans calque ajouté.
 export const FORMAT_FICHIER = 'cinematique-ferroviaire/projet'
-export const VERSION_FICHIER = 4
+export const VERSION_FICHIER = 5
 export const EXTENSION_FICHIER = '.cinematique.json'
 
 export const TOILE_PAR_DEFAUT = { largeur: 1600, hauteur: 900 } as const
@@ -158,6 +165,7 @@ export function creerProjet(nom = 'Nouveau projet'): Projet {
     largeur: TOILE_PAR_DEFAUT.largeur,
     hauteur: TOILE_PAR_DEFAUT.hauteur,
     fond: null,
+    calquesImage: [],
     echelle: null,
     extremites: { ...EXTREMITES_PAR_DEFAUT },
     calques: creerCalques(),

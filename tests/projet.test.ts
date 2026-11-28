@@ -7,6 +7,7 @@ import {
   EXTENSION_FICHIER,
   nomDeFichier,
   serialiserProjet,
+  VERSION_FICHIER,
   type Projet,
 } from '../src/plan/projet.ts'
 
@@ -144,7 +145,7 @@ describe('fichiers de l’étape 2 (version 2)', () => {
   it('sont réenregistrés au format actuel', () => {
     const lu = lireProjet(JSON.stringify(etape2()))
     if (!lu.ok) throw new Error()
-    expect(JSON.parse(serialiserProjet(lu.projet)).version).toBe(4)
+    expect(JSON.parse(serialiserProjet(lu.projet)).version).toBe(VERSION_FICHIER)
   })
 })
 

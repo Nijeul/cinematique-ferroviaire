@@ -1,5 +1,7 @@
 import type { PDFDocumentProxy } from 'pdfjs-dist/legacy/build/pdf.mjs'
+import { QUALITE_CALQUE, reductionImage } from '../plan/calquesImage.ts'
 import { bornerPage, echelleRendu, typeDeFond } from '../plan/fond.ts'
+import { typeDataUrl } from '../plan/fondsEnLigne.ts'
 import type { Fond } from '../plan/projet.ts'
 
 // Lecture du fond de plan : une image telle quelle, ou une page de PDF rendue
@@ -89,5 +91,50 @@ export async function ouvrirFond(fichier: File): Promise<{ fond: Fond; pdf: PdfO
   } catch (e) {
     fermerPdf(pdf)
     throw e
+  }
+}
+
+// Image d'un calque de fond ajouté (vue aérienne…) : une image, ou la page 1
+// d'un PDF, réduite au besoin (côté le plus long ≤ 4096 px, JPEG de qualité
+// 0,85) pour rester raisonnable dans le navigateur, en ligne et dans les
+// exports. Un JPEG qui tient déjà dans cette taille est gardé tel quel.
+export async function ouvrirCalque(fichier: File): Promise<{ fond: Fond; nombrePages: number | null }> {
+  const type = typeDeFond(fichier.name, fichier.type)
+  if (!type) throw new Error("ce n'est ni une image (PNG, JPG) ni un PDF.")
+  if (type === 'image') return { fond: await reduireImage(await lireImage(fichier)), nombrePages: null }
+  const pdf = await ouvrirPdf(fichier)
+  try {
+    return { fond: await reduireImage(await rendrePage(pdf, 1)), nombrePages: pdf.nombrePages }
+  } finally {
+    fermerPdf(pdf)
+  }
+}
+
+async function reduireImage(fond: Fond): Promise<Fond> {
+  const r = reductionImage(typeDataUrl(fond.image) ?? '', fond.largeur, fond.hauteur)
+  if (r.garder) return fond
+  const element = await new Promise<HTMLImageElement>((resoudre, rejeter) => {
+    const img = new Image()
+    img.onload = () => resoudre(img)
+    img.onerror = () => rejeter(new Error("L'image est illisible."))
+    img.src = fond.image
+  })
+  const toile = document.createElement('canvas')
+  toile.width = r.largeur
+  toile.height = r.hauteur
+  try {
+    const contexte = toile.getContext('2d')
+    if (!contexte) throw new Error("Le navigateur refuse de réduire l'image (mémoire insuffisante ?).")
+    // Les parties transparentes d'un PNG deviennent blanches, comme le papier.
+    contexte.fillStyle = '#ffffff'
+    contexte.fillRect(0, 0, r.largeur, r.hauteur)
+    contexte.imageSmoothingQuality = 'high'
+    contexte.drawImage(element, 0, 0, r.largeur, r.hauteur)
+    const image = toile.toDataURL('image/jpeg', QUALITE_CALQUE)
+    if (!image.startsWith('data:image/')) throw new Error("Le navigateur refuse de réduire l'image (mémoire insuffisante ?).")
+    return { ...fond, image, largeur: r.largeur, hauteur: r.hauteur }
+  } finally {
+    toile.width = 0
+    toile.height = 0
   }
 }

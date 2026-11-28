@@ -39,6 +39,10 @@ const OUTILS: { outil: Outil; libelle: string; titre: string }[] = [
 // compris après le premier clic d'une zone, d'un BS ou d'une communication.
 function consigne(editeur: Editeur): string {
   const { outil, pose, projet } = editeur
+  const calque = projet.calquesImage.find((c) => c.id === editeur.calage)
+  if (calque) {
+    return `Calage du calque « ${calque.nom} » : glissez l'image pour la déplacer · carré du coin ou Ctrl+molette : zoom · rond du haut : rotation (Maj : par 15°) · Échap : terminer`
+  }
   const voie = pose && projet.voies.find((v) => v.id === pose.voieId)
   const annuler = ' · Échap : annuler'
   switch (outil) {
@@ -235,7 +239,7 @@ export function EcranPlan(props: {
         ' Ctrl+Z pour revenir en arrière.',
     })
   }
-  const vide = !projet.fond && projet.voies.length + projet.cadres.length + projet.textes.length === 0 && !editeur.trace
+  const vide = !projet.fond && projet.calquesImage.length === 0 && projet.voies.length + projet.cadres.length + projet.textes.length === 0 && !editeur.trace
 
   const creerSynoptique = (demande: Parameters<typeof ajouterSynoptique>[2]) => {
     const maintenant = new Date().toISOString()

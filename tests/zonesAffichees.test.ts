@@ -130,8 +130,8 @@ describe('légende sans les zones masquées', () => {
 })
 
 describe('fichier et navigateur : zones masquées', () => {
-  it('reste en version 6 : le champ est facultatif', () => {
-    expect(VERSION_CHANTIER).toBe(6)
+  it('champ facultatif depuis la version 6', () => {
+    expect(VERSION_CHANTIER).toBeGreaterThanOrEqual(6)
   })
 
   it('s’enregistre et se relit', () => {

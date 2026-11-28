@@ -370,7 +370,8 @@ export function chantierRecupere(id: string, projet: Projet, maintenant: string)
 // ni coupes : il reçoit la liste d'états d'exploitation par défaut, et ses
 // images n'ont ni hachures, ni commentaires, ni coupes. Avant le complément
 // de l'étape 10, ses synoptiques n'ont pas de zones masquées : toutes leurs
-// zones sont affichées, et les numéros de leurs engins aussi.
+// zones sont affichées, et les numéros de leurs engins aussi. Avant les
+// calques de fond, ses plans et ses synoptiques n'en ont aucun.
 type Souple = Record<string, unknown>
 
 // Calques d'un plan ou d'une image : ceux d'aujourd'hui, sans le calque
@@ -390,7 +391,7 @@ function migrerPlan(p: Souple, avis: string[]): Souple {
   delete reste.rames
   const retire = avisEnginsRetires(typeof p.nom === 'string' ? p.nom : 'sans nom', compterEnginsDuPlan(p))
   if (retire) avis.push(retire)
-  return { echelle: null, ...reste, calques: calquesDe(p.calques) }
+  return { echelle: null, calquesImage: [], ...reste, calques: calquesDe(p.calques) }
 }
 
 export function migrerChantier(brut: Chantier): { chantier: Chantier; avis: string[] } {
@@ -408,6 +409,7 @@ export function migrerChantier(brut: Chantier): { chantier: Chantier; avis: stri
     plans: c.plans.map((p) => ({ ...p, projet: migrerPlan(p.projet, avis) })),
     synoptiques: c.synoptiques.map((s) => ({
       echelle: null,
+      calquesImage: [],
       calqueEngins: { ...CALQUE_ENGINS_PAR_DEFAUT },
       calqueFleches: { ...CALQUE_FLECHES_PAR_DEFAUT },
       calqueExploitation: { ...CALQUE_EXPLOITATION_PAR_DEFAUT },
