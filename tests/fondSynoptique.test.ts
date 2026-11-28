@@ -89,8 +89,8 @@ describe('opacité du fond de plan d’un synoptique', () => {
 })
 
 describe('fichier et navigateur : opacité du fond', () => {
-  it('reste en version 6 : aucun nouveau champ', () => {
-    expect(VERSION_CHANTIER).toBe(6)
+  it('aucun nouveau champ depuis la version 6', () => {
+    expect(VERSION_CHANTIER).toBeGreaterThanOrEqual(6)
   })
 
   it('s’enregistre et se relit', () => {

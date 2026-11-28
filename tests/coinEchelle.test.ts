@@ -189,8 +189,8 @@ describe('coin de l’échelle : place de la barre', () => {
 })
 
 describe('fichier et navigateur : coin de l’échelle', () => {
-  it('reste en version 6 : champ facultatif', () => {
-    expect(VERSION_CHANTIER).toBe(6)
+  it('champ facultatif depuis la version 6', () => {
+    expect(VERSION_CHANTIER).toBeGreaterThanOrEqual(6)
   })
 
   it('s’enregistre et se relit', () => {

@@ -1,5 +1,6 @@
 import type { Chantier } from './chantier.ts'
 import { lireChantier, serialiserChantier, type LectureChantier } from './fichierChantier.ts'
+import type { CalqueImage } from './calquesImage.ts'
 import type { Fond } from './projet.ts'
 
 // Les images de fond en ligne : elles sont lourdes (plusieurs Mo), on ne les
@@ -10,7 +11,9 @@ import type { Fond } from './projet.ts'
 // référence (empreinte du contenu et chemin du fichier). L'empreinte (calculée
 // par l'appelant, SHA-256 du texte de l'image) dit si l'image a changé : une
 // image déjà en ligne ne se renvoie pas, et une même image utilisée par un
-// plan et ses synoptiques ne s'envoie qu'une fois.
+// plan et ses synoptiques ne s'envoie qu'une fois. Les images des calques de
+// fond ajoutés (vue aérienne…) sont rangées de la même façon, dans le même
+// dossier : ce sont des fonds comme les autres.
 
 export type RefFond = { empreinte: string; chemin: string }
 
@@ -62,7 +65,10 @@ export function typeDuChemin(chemin: string): string {
   return Object.entries(EXTENSIONS).find(([, e]) => e === extension)?.[0] ?? 'image/png'
 }
 
-const fondsDuChantier = (c: Chantier): (Fond | null)[] => [...c.plans.map((p) => p.projet.fond), ...c.synoptiques.map((s) => s.fond)]
+const fondsDuChantier = (c: Chantier): (Fond | null)[] => [
+  ...c.plans.flatMap((p) => [p.projet.fond, ...p.projet.calquesImage.map((k) => k.fond)]),
+  ...c.synoptiques.flatMap((s) => [s.fond, ...s.calquesImage.map((k) => k.fond)]),
+]
 
 // Les images du chantier, chacune une seule fois (pour calculer leurs empreintes).
 export const imagesDuChantier = (c: Chantier): string[] => [
@@ -84,10 +90,14 @@ export function extraireFonds(c: Chantier, empreintes: ReadonlyMap<string, strin
     fichiers.set(chemin, { empreinte, chemin, image: f.image })
     return { ...f, image: '', enLigne: { empreinte, chemin } } as Fond
   }
+  const calques = (liste: CalqueImage[]): CalqueImage[] => liste.map((k) => ({ ...k, fond: convertir(k.fond)! }))
   const allege: Chantier = {
     ...c,
-    plans: c.plans.map((p) => ({ ...p, projet: { ...p.projet, fond: convertir(p.projet.fond) } })),
-    synoptiques: c.synoptiques.map((s) => ({ ...s, fond: convertir(s.fond) })),
+    plans: c.plans.map((p) => ({
+      ...p,
+      projet: { ...p.projet, fond: convertir(p.projet.fond), calquesImage: calques(p.projet.calquesImage) },
+    })),
+    synoptiques: c.synoptiques.map((s) => ({ ...s, fond: convertir(s.fond), calquesImage: calques(s.calquesImage) })),
   }
   return { donnees: JSON.parse(serialiserChantier(allege)) as DonneesEnLigne, fichiers: [...fichiers.values()] }
 }
@@ -95,14 +105,20 @@ export function extraireFonds(c: Chantier, empreintes: ReadonlyMap<string, strin
 type Brut = Record<string, unknown>
 const estObjet = (v: unknown): v is Brut => typeof v === 'object' && v !== null && !Array.isArray(v)
 
-// Les fonds (objets) d'un chantier en JSON : ceux des plans et des synoptiques.
+// Les fonds (objets) d'un chantier en JSON : ceux des plans et des
+// synoptiques, et ceux de leurs calques de fond ajoutés.
 function fondsBruts(donnees: unknown): Brut[] {
   if (!estObjet(donnees)) return []
   const plans = Array.isArray(donnees.plans) ? donnees.plans : []
   const synoptiques = Array.isArray(donnees.synoptiques) ? donnees.synoptiques : []
+  const avecCalques = (porteur: unknown): unknown[] => {
+    if (!estObjet(porteur)) return []
+    const calques = Array.isArray(porteur.calquesImage) ? porteur.calquesImage : []
+    return [porteur.fond, ...calques.map((k: unknown) => (estObjet(k) ? k.fond : null))]
+  }
   return [
-    ...plans.map((p: unknown) => (estObjet(p) && estObjet(p.projet) ? p.projet.fond : null)),
-    ...synoptiques.map((s: unknown) => (estObjet(s) ? s.fond : null)),
+    ...plans.flatMap((p: unknown) => (estObjet(p) ? avecCalques(p.projet) : [])),
+    ...synoptiques.flatMap((s: unknown) => avecCalques(s)),
   ].filter(estObjet)
 }
 

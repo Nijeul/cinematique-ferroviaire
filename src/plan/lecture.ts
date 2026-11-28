@@ -18,6 +18,7 @@ import {
   type Voie,
   type Zone,
 } from './projet.ts'
+import { normaliserRotation, ZOOM_MAX, ZOOM_MIN, type CalqueImage } from './calquesImage.ts'
 import type { DimensionsEngin, TypeEngin } from './catalogue.ts'
 import type { Engin, EnginsEtRames, Rame, Vehicule } from './engins.ts'
 import type { EtatVoie, RenduEtat } from './etatsVoie.ts'
@@ -521,6 +522,53 @@ function lireEchelle(brut: unknown, erreurs: string[]): Echelle | null {
   return { pixelsParMetre: brut.pixelsParMetre }
 }
 
+// Une image de fond (fond du plan ou image d'un calque) : data URL (vide :
+// à réimporter) et dimensions ; null si elle est illisible.
+function lireFond(f: unknown): Fond | null {
+  if (
+    !estObjet(f) ||
+    typeof f.image !== 'string' ||
+    (f.image !== '' && !f.image.startsWith('data:image/')) ||
+    !estPositif(f.largeur) ||
+    !estPositif(f.hauteur)
+  ) {
+    return null
+  }
+  return {
+    image: f.image,
+    largeur: f.largeur,
+    hauteur: f.hauteur,
+    nomFichier: typeof f.nomFichier === 'string' ? f.nomFichier : 'fond',
+    page: estPositif(f.page) ? Math.round(f.page) : null,
+    nombrePages: estPositif(f.nombrePages) ? Math.round(f.nombrePages) : null,
+  }
+}
+
+// Un calque de fond ajouté (vue aérienne…) : son image et son calage.
+function lireCalqueImage(c: Brut, libelle: string, erreurs: string[]): CalqueImage | null {
+  const avant = erreurs.length
+  if (typeof c.nom !== 'string') erreurs.push(`${libelle} : nom manquant.`)
+  const fond = lireFond(c.fond)
+  if (!fond) erreurs.push(`${libelle} : image illisible (image ou dimensions manquantes).`)
+  if (!estNombre(c.x) || !estNombre(c.y)) erreurs.push(`${libelle} : position (x, y) illisible.`)
+  if (!estNombre(c.zoom) || c.zoom < ZOOM_MIN || c.zoom > ZOOM_MAX) erreurs.push(`${libelle} : zoom illisible.`)
+  if (!estNombre(c.rotation)) erreurs.push(`${libelle} : rotation illisible.`)
+  if (!estNombre(c.opacite) || c.opacite < 0 || c.opacite > 1) erreurs.push(`${libelle} : l'opacité doit être comprise entre 0 et 1.`)
+  if (c.visible !== undefined && typeof c.visible !== 'boolean') erreurs.push(`${libelle} : affichage illisible.`)
+  if (erreurs.length > avant || !fond) return null
+  return {
+    id: c.id as string,
+    nom: c.nom as string,
+    fond,
+    x: c.x as number,
+    y: c.y as number,
+    zoom: c.zoom as number,
+    rotation: normaliserRotation(c.rotation as number),
+    opacite: c.opacite as number,
+    visible: c.visible !== false,
+  }
+}
+
 export function lireProjet(texte: string): ResultatLecture {
   let brut: unknown
   try {
@@ -566,26 +614,10 @@ export function lireCorpsProjet(brut: unknown): ResultatLecture {
 
   let fond: Fond | null = null
   if (brut.fond !== null && brut.fond !== undefined) {
-    const f = brut.fond
-    if (
-      !estObjet(f) ||
-      typeof f.image !== 'string' ||
-      (f.image !== '' && !f.image.startsWith('data:image/')) ||
-      !estPositif(f.largeur) ||
-      !estPositif(f.hauteur)
-    ) {
-      erreurs.push('Le fond de plan est illisible (image ou dimensions manquantes).')
-    } else {
-      fond = {
-        image: f.image,
-        largeur: f.largeur,
-        hauteur: f.hauteur,
-        nomFichier: typeof f.nomFichier === 'string' ? f.nomFichier : 'fond',
-        page: estPositif(f.page) ? Math.round(f.page) : null,
-        nombrePages: estPositif(f.nombrePages) ? Math.round(f.nombrePages) : null,
-      }
-    }
+    fond = lireFond(brut.fond)
+    if (!fond) erreurs.push('Le fond de plan est illisible (image ou dimensions manquantes).')
   }
+  const calquesImage = lireListe(brut.calquesImage, 'Calque', erreurs, (c, libelle) => lireCalqueImage(c, libelle, erreurs))
 
   const extremites = { ...defaut.extremites }
   if (estObjet(brut.extremites)) {
@@ -630,6 +662,7 @@ export function lireCorpsProjet(brut: unknown): ResultatLecture {
       largeur: brut.largeur as number,
       hauteur: brut.hauteur as number,
       fond,
+      calquesImage,
       echelle,
       extremites,
       calques,

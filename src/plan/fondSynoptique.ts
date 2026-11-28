@@ -1,4 +1,6 @@
+import { modifierCalqueImage, type CalqueImage } from './calquesImage.ts'
 import type { Synoptique } from './synoptique.ts'
+import type { Projet } from './projet.ts'
 
 // Opacité du fond de plan d'un synoptique, réglée depuis l'écran du
 // synoptique (demande du commanditaire : « Je voudrais pouvoir modifier
@@ -42,4 +44,55 @@ export function modifierOpaciteFond(s: Synoptique, pourcent: number): Synoptique
         : { ...im, contenu: { ...im.contenu, calques: { ...im.contenu.calques, fond: { ...im.contenu.calques.fond, opacite } } } },
     ),
   }
+}
+
+// ——— Calques de fond ajoutés ———
+//
+// Les calques de fond du plan (vue aérienne…) sont copiés une fois dans le
+// synoptique, avec leur calage, qui ne se règle pas ici. On y choisit
+// seulement, pour toutes les images du synoptique (image de travail,
+// planche, vignettes et exports), si chacun est affiché et son opacité.
+// Le plan d'origine ne change jamais.
+
+// Affiche ou masque un calque dans tout le synoptique.
+export const afficherCalqueSynoptique = (s: Synoptique, id: string, visible: boolean): Synoptique =>
+  modifierCalqueImage(s, id, { visible })
+
+// Règle l'opacité d'un calque (en %, bornée de 0 à 100) dans tout le synoptique.
+export const modifierOpaciteCalqueSynoptique = (s: Synoptique, id: string, pourcent: number): Synoptique =>
+  modifierCalqueImage(s, id, { opacite: pourcentBorne(pourcent) / 100 })
+
+// « 2 calques affichés sur 3 », pour le titre du panneau.
+export function texteCalquesSynoptique(s: Synoptique): string {
+  const total = s.calquesImage.length
+  const affiches = s.calquesImage.filter((c) => c.visible).length
+  if (total === 0) return 'aucun calque ajouté'
+  return `${affiches} calque${affiches > 1 ? 's' : ''} affiché${affiches > 1 ? 's' : ''} sur ${total}`
+}
+
+// « Reprendre les calques du plan » : un synoptique créé avant qu'un calque
+// soit ajouté (ou calé) sur son plan d'origine reçoit, à la demande, la copie
+// des calques du plan tels qu'ils sont, calage compris. Un calque déjà dans
+// le synoptique garde son affichage et son opacité ; les autres arrivent
+// affichés, à l'opacité du plan. Rien ne change sans ce geste : le synoptique
+// reste une copie figée. Le même synoptique si rien ne change.
+export function reprendreCalquesDuPlan(s: Synoptique, plan: Pick<Projet, 'calquesImage'>): Synoptique {
+  const avant = new Map(s.calquesImage.map((c) => [c.id, c]))
+  const calquesImage = plan.calquesImage.map((c) => {
+    const deja = avant.get(c.id)
+    return { ...c, fond: { ...c.fond }, ...(deja ? { visible: deja.visible, opacite: deja.opacite } : { visible: true }) }
+  })
+  const memes = calquesImage.length === s.calquesImage.length && calquesImage.every((c, i) => memeCalque(c, s.calquesImage[i]))
+  return memes ? s : { ...s, calquesImage }
+}
+
+const memeCalque = (a: CalqueImage, b: CalqueImage): boolean =>
+  (Object.keys(a) as (keyof CalqueImage)[]).every((k) => k === 'fond' || a[k] === b[k]) &&
+  (Object.keys(a.fond) as (keyof CalqueImage['fond'])[]).every((k) => a.fond[k] === b.fond[k])
+
+// Ce que le bouton changerait : null si le synoptique a déjà les calques du plan.
+export function differenceCalquesDuPlan(s: Synoptique, plan: Pick<Projet, 'calquesImage'> | null): string | null {
+  if (!plan || reprendreCalquesDuPlan(s, plan) === s) return null
+  const n = plan.calquesImage.length
+  return n === 0 ? 'Le plan n’a plus de calque de fond.' : `Le plan a ${n} calque${n > 1 ? 's' : ''} de fond, ou un calage différent.`
 }

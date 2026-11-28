@@ -535,7 +535,12 @@ export function EcranSynoptique(props: {
           {editeur.outil === 'rame' && <RameAPoser editeur={editeur} />}
           {editeur.outil === 'fleche' && <ChoixTypeFleche editeur={editeur} />}
           <PanneauZonesAffichees synoptique={s} modifier={(suivant, cle = null) => modifier(suivant, index, cle)} />
-          <PanneauFondSynoptique synoptique={s} index={index} modifier={(suivant, cle = null) => modifier(suivant, index, cle)} />
+          <PanneauFondSynoptique
+            synoptique={s}
+            index={index}
+            plan={chantier.plans.find((p) => p.id === s.origine.planId)?.projet ?? null}
+            modifier={(suivant, cle = null) => modifier(suivant, index, cle)}
+          />
           <PanneauNumerosEngins synoptique={s} modifier={(suivant, cle = null) => modifier(suivant, index, cle)} />
           <PanneauEchelle synoptique={s} modifier={(suivant, cle = null) => modifier(suivant, index, cle)} />
           <Section titre={`Image ${index + 1} sur ${s.images.length}`}>

@@ -25,7 +25,7 @@ import {
 } from '../src/plan/engins.ts'
 import { lireChantier, lirePlanImporte, serialiserChantier, VERSION_CHANTIER } from '../src/plan/fichierChantier.ts'
 import { avisEnginsRetires, lireProjet } from '../src/plan/lecture.ts'
-import { creerProjet, FORMAT_FICHIER, serialiserProjet } from '../src/plan/projet.ts'
+import { creerProjet, FORMAT_FICHIER, serialiserProjet, VERSION_FICHIER } from '../src/plan/projet.ts'
 import { calerEchelleSynoptique, modifierCalqueEngins, modifierImage, nouvelleImage, projetDeImage, type Synoptique } from '../src/plan/synoptique.ts'
 
 const QUAND = '2026-09-29T15:00:00.000Z'
@@ -129,10 +129,10 @@ describe('le plan ne contient aucun engin', () => {
     expect(lu.ok && [lu.projet.echelle, lu.retires]).toEqual([null, { engins: 0, rames: 0 }])
   })
 
-  it('le fichier de plan (version 4) garde l’échelle', () => {
+  it('le fichier de plan garde l’échelle', () => {
     const plan = fixture().plans[0].projet
     expect(lireProjet(serialiserProjet(plan))).toEqual({ ok: true, projet: plan, retires: { engins: 0, rames: 0 } })
-    expect(JSON.parse(serialiserProjet(plan)).version).toBe(4)
+    expect(JSON.parse(serialiserProjet(plan)).version).toBe(VERSION_FICHIER)
   })
 })
 

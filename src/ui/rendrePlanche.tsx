@@ -1,5 +1,6 @@
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
+import { calquesAffiches } from '../plan/calquesImage.ts'
 import { POLICE_EXPORT, tailleRendu, typeImageRendue, type ImageRendue } from '../plan/export.ts'
 import type { ListesChantier } from '../plan/legende.ts'
 import { miseEnPage } from '../plan/planche.ts'
@@ -49,7 +50,7 @@ function svgDePlanche(s: Synoptique, index: number, listes: ListesChantier, larg
   }
 }
 
-// Rend l'image `index` en PNG (ou en JPEG si un fond est affiché) d'environ
+// Rend l'image `index` en PNG (ou en JPEG si un fond ou un calque de fond est affiché) d'environ
 // `cote` pixels. La toile est libérée aussitôt.
 export async function rendrePlanche(
   s: Synoptique,
@@ -77,7 +78,8 @@ export async function rendrePlanche(
     contexte.fillStyle = '#ffffff'
     contexte.fillRect(0, 0, taille.largeur, taille.hauteur)
     contexte.drawImage(image, 0, 0, taille.largeur, taille.hauteur)
-    const avecFond = Boolean(s.fond?.image) && s.images[index].contenu.calques.fond.visible
+    // Un fond ou un calque de fond (photo) affiché : JPEG, bien plus léger.
+    const avecFond = (Boolean(s.fond?.image) && s.images[index].contenu.calques.fond.visible) || calquesAffiches(s.calquesImage).length > 0
     const donnees = toile.toDataURL(typeImageRendue(avecFond), 0.92)
     if (!donnees.startsWith('data:image/')) throw new RenduImpossible('Le navigateur refuse de produire l’image (mémoire insuffisante ?).')
     return { donnees, largeur: taille.largeur, hauteur: taille.hauteur }

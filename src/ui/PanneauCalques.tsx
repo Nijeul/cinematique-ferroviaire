@@ -1,4 +1,15 @@
-import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import {
+  champsCalage,
+  deplacerCalqueImage,
+  modifierCalqueImage,
+  reinitialiserCalqueImage,
+  renommerCalqueImage,
+  supprimerCalqueImage,
+  ZOOM_MAX,
+  ZOOM_MIN,
+  type CalqueImage,
+} from '../plan/calquesImage.ts'
 import { descriptionEchelle } from '../plan/echelle.ts'
 import { libelleSens } from '../plan/dessin.ts'
 import type { Genre } from '../plan/detection.ts'
@@ -12,13 +23,15 @@ import {
   TAILLE_TEXTE_MIN,
   type NomCalque,
 } from '../plan/projet.ts'
+import { Confirmation } from './commun.tsx'
 import { COULEURS } from './couleurs.ts'
 import { stylesPanneau as styles } from './styles.ts'
 import { TOUCHE_ECHELLE, TOUCHES, type Editeur } from './useEditeur.ts'
 
 // Panneau latéral : le plan (nom, échelle, extrémités du plan), un calque par
 // type d'élément — Fond, Cadres, Voies, Zones, Appareils, Textes — chacun avec
-// sa liste et les propriétés de ses éléments, et l'aide des raccourcis.
+// sa liste et les propriétés de ses éléments, les calques de fond ajoutés
+// (vue aérienne…) et leur calage, et l'aide des raccourcis.
 
 
 function Section({ titre, children }: { titre: string; children: ReactNode }) {
@@ -163,6 +176,217 @@ function CalqueFond({ editeur }: { editeur: Editeur }) {
         >
           Retirer le fond
         </button>
+      )}
+    </details>
+  )
+}
+
+// ——— Calques de fond ajoutés (vue aérienne…) ———
+
+// Champ numérique du calage : la valeur affichée suit le calque ; une saisie
+// vide ou illisible n'est pas appliquée. Chaque champ tapé s'annule d'un
+// seul Ctrl+Z.
+function ChampCalage(props: { libelle: string; unite: string; valeur: number; pas?: number; min?: number; max?: number; changer: (v: number) => void }) {
+  const { libelle, unite, valeur, changer } = props
+  return (
+    <label style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12 }}>
+      <span style={{ width: 62, color: COULEURS.discret }}>{libelle}</span>
+      <input
+        type="number"
+        value={valeur}
+        step={props.pas ?? 1}
+        min={props.min}
+        max={props.max}
+        aria-label={libelle}
+        style={{ ...styles.champ, width: 76, fontSize: 12 }}
+        onChange={(e) => {
+          const v = Number(e.target.value)
+          if (e.target.value !== '' && Number.isFinite(v)) changer(v)
+        }}
+      />
+      <span style={{ color: COULEURS.discret }}>{unite}</span>
+    </label>
+  )
+}
+
+function CalageDuCalque({ editeur, calque }: { editeur: Editeur; calque: CalqueImage }) {
+  const { modifier } = editeur
+  const champs = champsCalage(calque)
+  const regler = (cle: string, reglages: Parameters<typeof modifierCalqueImage>[2]) =>
+    modifier((p) => modifierCalqueImage(p, calque.id, reglages), `calage:${calque.id}:${cle}`)
+  return (
+    <div
+      style={{ margin: '6px 0 2px', padding: '6px 8px', borderRadius: 6, background: '#f3f7fc', border: `1px solid ${COULEURS.selection}` }}
+      data-testid="calage-calque"
+      onClick={(e) => e.stopPropagation()}
+    >
+      <p style={{ ...styles.discret, marginTop: 0 }}>
+        Sur le plan : glissez l'image pour la déplacer, le carré du coin pour le zoom (ou Ctrl+molette), le rond du haut pour la rotation
+        (Maj : par 15°).
+      </p>
+      <div style={{ display: 'grid', gap: 4 }}>
+        <ChampCalage libelle="Position X" unite="px" valeur={champs.x} changer={(x) => regler('x', { x })} />
+        <ChampCalage libelle="Position Y" unite="px" valeur={champs.y} changer={(y) => regler('y', { y })} />
+        <ChampCalage
+          libelle="Zoom"
+          unite="%"
+          valeur={champs.zoom}
+          pas={0.1}
+          min={ZOOM_MIN * 100}
+          max={ZOOM_MAX * 100}
+          changer={(v) => v > 0 && regler('zoom', { zoom: v / 100 })}
+        />
+        <ChampCalage libelle="Rotation" unite="°" valeur={champs.rotation} pas={0.1} changer={(rotation) => regler('rotation', { rotation })} />
+        <ChampCalage libelle="Opacité" unite="%" valeur={champs.opacite} min={0} max={100} changer={(v) => regler('opacite', { opacite: v / 100 })} />
+      </div>
+      <p style={styles.discret}>Position du centre de l'image, en pixels du plan ; zoom : 100 % = un pixel de l'image pour un pixel du plan.</p>
+      <div style={{ ...styles.ligne, gap: 6 }}>
+        <button
+          style={styles.petitBouton}
+          title="L'image entière dans le plan, centrée, sans rotation (l'opacité est gardée)"
+          onClick={() => modifier((p) => reinitialiserCalqueImage(p, calque.id))}
+        >
+          Réinitialiser
+        </button>
+        <button style={styles.petitBouton} onClick={() => editeur.caler(null)} title="Échap">
+          Terminer le calage
+        </button>
+      </div>
+    </div>
+  )
+}
+
+function CalquesDeFond({ editeur }: { editeur: Editeur }) {
+  const { projet, modifier } = editeur
+  const choix = useRef<HTMLInputElement>(null)
+  const [aSupprimer, setASupprimer] = useState<CalqueImage | null>(null)
+  const calques = projet.calquesImage
+  // Du dessus vers le dessous, comme la pile à l'écran.
+  const pile = [...calques].reverse()
+  return (
+    <details open style={styles.section} data-testid="calques-de-fond">
+      <summary style={{ ...styles.titre, cursor: 'pointer' }}>
+        Calques de fond ajoutés{calques.length > 0 && <span style={{ fontWeight: 400 }}> · {calques.length}</span>}
+      </summary>
+      <p style={styles.discret}>
+        Vue aérienne, capture Géoportail… (PNG, JPG ou PDF) : posée sur le fond, sous les voies, zones et appareils, qui restent visibles
+        pour caler. Liste du dessus vers le dessous.
+      </p>
+      <button style={styles.petitBouton} onClick={() => choix.current?.click()} title="Image PNG, JPG ou PDF (page 1)">
+        Ajouter un calque…
+      </button>
+      <input
+        ref={choix}
+        type="file"
+        accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg"
+        hidden
+        data-testid="choix-calque"
+        onChange={(e) => {
+          const fichier = e.target.files?.[0]
+          e.target.value = ''
+          if (fichier) void editeur.importerCalque(fichier)
+        }}
+      />
+      <ul style={{ listStyle: 'none', margin: '6px 0 0', padding: 0 }} data-testid="liste-calques-de-fond">
+        {pile.map((calque, rang) => {
+          const enCalage = editeur.calage === calque.id
+          return (
+            <li
+              key={calque.id}
+              style={{
+                padding: '6px 8px',
+                margin: '4px 0',
+                borderRadius: 6,
+                border: `1px solid ${enCalage ? COULEURS.selection : COULEURS.bordure}`,
+                background: enCalage ? '#e8f0f9' : '#fff',
+              }}
+              data-testid="ligne-calque-de-fond"
+              data-calque={calque.nom}
+            >
+              <div style={enTete}>
+                <input
+                  type="checkbox"
+                  checked={calque.visible}
+                  aria-label={`Afficher le calque « ${calque.nom} »`}
+                  title="Affiché"
+                  onChange={(e) => {
+                    const visible = e.target.checked
+                    modifier((p) => modifierCalqueImage(p, calque.id, { visible }))
+                  }}
+                />
+                <input
+                  type="text"
+                  value={calque.nom}
+                  aria-label="Nom du calque"
+                  style={{ ...styles.champ, flex: 1, width: 0, fontWeight: 600 }}
+                  onChange={(e) => {
+                    const nom = e.target.value
+                    modifier((p) => renommerCalqueImage(p, calque.id, nom), `nom:${calque.id}`)
+                  }}
+                />
+                <button
+                  style={styles.petitBouton}
+                  disabled={rang === 0}
+                  aria-label={`Monter le calque « ${calque.nom} »`}
+                  title="Passer au-dessus du calque précédent"
+                  onClick={() => modifier((p) => deplacerCalqueImage(p, calque.id, 1))}
+                >
+                  ▲
+                </button>
+                <button
+                  style={styles.petitBouton}
+                  disabled={rang === pile.length - 1}
+                  aria-label={`Descendre le calque « ${calque.nom} »`}
+                  title="Passer en dessous du calque suivant"
+                  onClick={() => modifier((p) => deplacerCalqueImage(p, calque.id, -1))}
+                >
+                  ▼
+                </button>
+                <button
+                  style={{ ...styles.petitBouton, color: COULEURS.erreur }}
+                  aria-label={`Supprimer le calque « ${calque.nom} »`}
+                  title="Supprimer le calque"
+                  onClick={() => setASupprimer(calque)}
+                >
+                  ✕
+                </button>
+              </div>
+              <div style={styles.sousLigne}>
+                <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={calque.fond.nomFichier}>
+                  {calque.fond.image ? `${calque.fond.largeur} × ${calque.fond.hauteur} px` : 'image à réimporter'}
+                </span>
+                <button
+                  style={{ ...styles.petitBouton, ...(enCalage ? { background: COULEURS.selection, color: '#fff', borderColor: COULEURS.selection } : {}) }}
+                  aria-pressed={enCalage}
+                  title="Régler la position, le zoom, la rotation et l'opacité"
+                  onClick={() => editeur.caler(enCalage ? null : calque.id)}
+                >
+                  {enCalage ? 'Calage en cours' : 'Caler…'}
+                </button>
+              </div>
+              {enCalage && <CalageDuCalque editeur={editeur} calque={calque} />}
+            </li>
+          )
+        })}
+      </ul>
+      {aSupprimer && (
+        <Confirmation
+          titre="Supprimer le calque"
+          texte={
+            <p style={{ margin: 0 }}>
+              Supprimer le calque « {aSupprimer.nom} » de ce plan ? Les synoptiques déjà créés gardent leur copie. Ctrl+Z le rétablit tant que le
+              plan est ouvert.
+            </p>
+          }
+          action="Supprimer"
+          annuler={() => setASupprimer(null)}
+          confirmer={() => {
+            const id = aSupprimer.id
+            if (editeur.calage === id) editeur.caler(null)
+            modifier((p) => supprimerCalqueImage(p, id))
+            setASupprimer(null)
+          }}
+        />
       )}
     </details>
   )
@@ -574,6 +798,7 @@ function Aide() {
     [`Échelle… (${TOUCHE_ECHELLE})`, 'caler l’échelle : deux repères sur le plan et leur distance réelle ; elle sert aux engins des synoptiques'],
     [`Sélection (${TOUCHES.selection})`, "clic sur un élément ; glisser l'élément ou ses poignées"],
     ['Suppr', "supprime l'élément choisi (ou le point choisi d'une voie)"],
+    ['Calques de fond', '« Ajouter un calque… » puis « Caler… » : glisser l’image, carré du coin pour le zoom (ou Ctrl+molette), rond du haut pour la rotation ; Échap termine'],
     ['Molette', 'zoom autour du curseur'],
     [`Main (${TOUCHES.main}), Espace ou clic molette`, 'déplacer la vue'],
     ['Ctrl+Z / Ctrl+Y', 'annuler / rétablir'],
@@ -655,6 +880,7 @@ export function PanneauCalques({ editeur }: { editeur: Editeur }) {
         </div>
       </Section>
       <CalqueFond editeur={editeur} />
+      <CalquesDeFond editeur={editeur} />
       <CalqueCadres editeur={editeur} />
       <CalqueVoies editeur={editeur} />
       <CalqueZones editeur={editeur} />

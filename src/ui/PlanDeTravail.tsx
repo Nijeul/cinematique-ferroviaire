@@ -12,6 +12,17 @@ import {
   normaliserRectangle,
   redimensionnerCadre,
 } from '../plan/elements.ts'
+import {
+  coinsCalque,
+  modifierCalqueImage,
+  poigneesCalage,
+  pointDansCalque,
+  rotationDepuisPoignee,
+  zoomDepuisPoignee,
+  zoomMolette,
+  type CalqueImage,
+  type PoigneeCalage,
+} from '../plan/calquesImage.ts'
 import { contraindre } from '../plan/geometrie.ts'
 import { COULEUR_VOIE_PAR_DEFAUT, COULEUR_ZONE_PAR_DEFAUT, epaisseurParDefaut, type Point, type Projet } from '../plan/projet.ts'
 import { pointAAbscisse, projeterSurPolyligne } from '../plan/trace.ts'
@@ -30,14 +41,72 @@ const TOLERANCE_POIGNEE = 9
 const RAYON_POIGNEE = 5.5
 // En dessous de ce déplacement (pixels d'écran), un clic reste un clic.
 const SEUIL_GLISSER = 3
+// Écart (pixels d'écran) entre le bord haut d'un calque et sa poignée de rotation.
+const ECART_ROTATION = 30
 
 type Glisser =
   | { genre: 'vue'; x: number; y: number }
   | { genre: 'poignee'; ref: Reference; cle: string; origine: Projet; cleHistorique: string }
   | { genre: 'corps'; ref: Reference; depart: Point; ecran: Point; origine: Projet; cleHistorique: string }
   | { genre: 'nouveauCadre'; depart: Point; ecran: Point }
+  | { genre: 'calque'; mode: 'corps' | PoigneeCalage; depart: Point; origine: CalqueImage; cleHistorique: string }
 
 let compteurGlisser = 0
+
+// Repères du calage : contour en pointillés, poignée de zoom (carré) au coin
+// bas-droit, poignée de rotation (rond) reliée au milieu du bord haut.
+function ReperesCalage(props: { calque: CalqueImage; poignees: { cle: PoigneeCalage; point: Point }[]; zoom: number }) {
+  const { calque, poignees, zoom } = props
+  const coins = coinsCalque(calque)
+  const milieuHaut = { x: (coins[0].x + coins[1].x) / 2, y: (coins[0].y + coins[1].y) / 2 }
+  const cote = (RAYON_POIGNEE * 2.2) / zoom
+  return (
+    <g data-testid="reperes-calage">
+      <polygon
+        points={enPoints(coins)}
+        fill="none"
+        stroke={COULEURS.selection}
+        strokeWidth={2 / zoom}
+        strokeDasharray={`${8 / zoom} ${5 / zoom}`}
+        style={{ pointerEvents: 'none' }}
+      />
+      {poignees.map(({ cle, point }) =>
+        cle === 'zoom' ? (
+          <rect
+            key={cle}
+            x={point.x - cote / 2}
+            y={point.y - cote / 2}
+            width={cote}
+            height={cote}
+            fill="#ffffff"
+            stroke={COULEURS.selection}
+            strokeWidth={2 / zoom}
+            style={{ cursor: 'nwse-resize' }}
+            data-poignee-calque="zoom"
+          >
+            <title>Zoom : glisser pour agrandir ou réduire</title>
+          </rect>
+        ) : (
+          <g key={cle}>
+            <line x1={milieuHaut.x} y1={milieuHaut.y} x2={point.x} y2={point.y} stroke={COULEURS.selection} strokeWidth={1.5 / zoom} />
+            <circle
+              cx={point.x}
+              cy={point.y}
+              r={(RAYON_POIGNEE * 1.2) / zoom}
+              fill="#ffffff"
+              stroke={COULEURS.selection}
+              strokeWidth={2 / zoom}
+              style={{ cursor: 'grab' }}
+              data-poignee-calque="rotation"
+            >
+              <title>Rotation : glisser autour du centre (Maj : par pas de 15°)</title>
+            </circle>
+          </g>
+        ),
+      )}
+    </g>
+  )
+}
 
 export function PlanDeTravail({ editeur }: { editeur: Editeur }) {
   const { projet, outil, selection, trace, pose, espace } = editeur
@@ -60,7 +129,10 @@ export function PlanDeTravail({ editeur }: { editeur: Editeur }) {
 
   // Vue « null » = recadrée automatiquement sur tout le plan.
   const vue: Vue = editeur.vue ?? recadrer(projet, taille)
-  const { setVue } = editeur
+  const { setVue, modifier } = editeur
+  // Calque de fond en cours de calage : il prend la main sur les outils.
+  const calque = projet.calquesImage.find((c) => c.id === editeur.calage) ?? null
+  const poigneesCalque = calque ? poigneesCalage(calque, ECART_ROTATION / vue.zoom) : []
 
   // Zoom à la molette, centré sur le curseur. Écouteur non passif pour
   // empêcher la page de défiler.
@@ -69,12 +141,18 @@ export function PlanDeTravail({ editeur }: { editeur: Editeur }) {
     if (!svg) return
     const surMolette = (e: WheelEvent) => {
       e.preventDefault()
+      // Pendant le calage d'un calque, Ctrl+molette règle son zoom.
+      if (calque && e.ctrlKey) {
+        const zoom = zoomMolette(calque, facteurMolette(e.deltaY))
+        modifier((p) => modifierCalqueImage(p, calque.id, { zoom }), `molette-calque:${calque.id}`)
+        return
+      }
       const cadre = svg.getBoundingClientRect()
       setVue(zoomerAutour(vue, { x: e.clientX - cadre.left, y: e.clientY - cadre.top }, facteurMolette(e.deltaY)))
     }
     svg.addEventListener('wheel', surMolette, { passive: false })
     return () => svg.removeEventListener('wheel', surMolette)
-  }, [vue, setVue])
+  }, [vue, setVue, calque, modifier])
 
   const pointEcran = (e: { clientX: number; clientY: number }): Point => {
     const cadre = svgRef.current!.getBoundingClientRect()
@@ -101,6 +179,16 @@ export function PlanDeTravail({ editeur }: { editeur: Editeur }) {
       return
     }
     if (e.button !== 0) return
+    if (calque) {
+      const poignee = poigneesCalque.find((q) => Math.hypot(q.point.x - p.x, q.point.y - p.y) <= TOLERANCE_POIGNEE / vue.zoom)
+      const mode = poignee?.cle ?? (pointDansCalque(calque, p) ? 'corps' : null)
+      if (mode) {
+        glisser.current = { genre: 'calque', mode, depart: p, origine: calque, cleHistorique: `glisser:${++compteurGlisser}` }
+        setEnDeplacement(true)
+        e.currentTarget.setPointerCapture(e.pointerId)
+      }
+      return
+    }
     switch (outil) {
       case 'voie':
         editeur.ajouterPointTrace(pointTrace(p, e.shiftKey))
@@ -210,6 +298,15 @@ export function PlanDeTravail({ editeur }: { editeur: Editeur }) {
       glisser.current = { genre: 'vue', x: ecran.x, y: ecran.y }
     } else if (g.genre === 'nouveauCadre') {
       setNouveauCadre({ a: g.depart, b: p })
+    } else if (g.genre === 'calque') {
+      const { origine } = g
+      const reglage =
+        g.mode === 'corps'
+          ? { x: origine.x + p.x - g.depart.x, y: origine.y + p.y - g.depart.y }
+          : g.mode === 'zoom'
+            ? { zoom: zoomDepuisPoignee(origine, p) }
+            : { rotation: rotationDepuisPoignee(origine, p, e.shiftKey) }
+      modifier((q) => modifierCalqueImage(q, origine.id, reglage), g.cleHistorique)
     } else {
       if (g.genre === 'corps' && Math.hypot(ecran.x - g.ecran.x, ecran.y - g.ecran.y) < SEUIL_GLISSER) return
       if (g.genre === 'corps') setEnDeplacement(true)
@@ -234,11 +331,16 @@ export function PlanDeTravail({ editeur }: { editeur: Editeur }) {
     setEnDeplacement(false)
   }
 
+  const surLeCalque = calque !== null && curseur !== null && pointDansCalque(calque, curseur.p)
   const curseurCss = enDeplacement
     ? 'grabbing'
     : outil === 'main' || espace
       ? 'grab'
-      : outil === 'texte'
+      : calque
+        ? surLeCalque
+          ? 'move'
+          : 'default'
+        : outil === 'texte'
         ? 'text'
         : outil === 'selection'
           ? 'default'
@@ -278,6 +380,9 @@ export function PlanDeTravail({ editeur }: { editeur: Editeur }) {
       <rect width="100%" height="100%" fill={COULEURS.autourDuPlan} />
       <g transform={`translate(${vue.dx} ${vue.dy}) scale(${vue.zoom})`}>
         <DessinPlan projet={projet} zoom={vue.zoom} estChoisi={estChoisi} />
+
+        {/* Calque en cours de calage : son contour, sa poignée de zoom (carré, au coin) et de rotation (rond, au-dessus). */}
+        {calque && <ReperesCalage calque={calque} poignees={poigneesCalque} zoom={vue.zoom} />}
 
         {/* Poignées de l'élément choisi. */}
         {poignees.map(({ cle, point }) => (

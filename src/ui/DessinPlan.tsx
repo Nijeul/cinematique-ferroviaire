@@ -12,6 +12,7 @@ import {
   triangleDePointe,
   type Cote,
 } from '../plan/dessin.ts'
+import { coinsCalque, transformationCalque, type CalqueImage } from '../plan/calquesImage.ts'
 import { boiteTexte, type Genre } from '../plan/detection.ts'
 import type { Rectangle } from '../plan/elements.ts'
 import type { EtatVoie } from '../plan/etatsVoie.ts'
@@ -31,7 +32,8 @@ import { bandeAutour, sousPolyligne } from '../plan/trace.ts'
 import { COULEURS } from './couleurs.ts'
 import { ZoneSelonEtat } from './DessinEtats.tsx'
 
-// Le dessin d'un plan, sans interaction : la feuille et le fond, puis au
+// Le dessin d'un plan, sans interaction : la feuille, le fond et les calques
+// de fond ajoutés (vue aérienne…), puis au
 // calque, du dessous vers le dessus : cadres, (hachures d'exploitation d'une
 // image de synoptique, passées dans `sousLesVoies`), voies, zones, appareils,
 // (engins et rames d'une image de synoptique, passés dans `engins`), textes.
@@ -256,6 +258,48 @@ function DessinTexte({ texte, choisi, zoom }: { texte: Texte; choisi: boolean; z
   )
 }
 
+// Calques de fond ajoutés, chacun à sa place (centre, zoom, rotation) et à
+// son opacité. Une image qui n'a pas pu être restaurée laisse son contour en
+// pointillés et son nom, « à réimporter ».
+export function DessinCalquesImage({ calques, zoom }: { calques: CalqueImage[]; zoom: number }) {
+  return (
+    <>
+      {calques.map((c) =>
+        !c.visible ? null : c.fond.image ? (
+          c.opacite > 0 && (
+            <image
+              key={c.id}
+              href={c.fond.image}
+              x={0}
+              y={0}
+              width={c.fond.largeur}
+              height={c.fond.hauteur}
+              transform={transformationCalque(c)}
+              opacity={c.opacite}
+              preserveAspectRatio="none"
+              style={{ pointerEvents: 'none' }}
+              data-calque={c.nom}
+            />
+          )
+        ) : (
+          <g key={c.id} style={{ pointerEvents: 'none' }}>
+            <polygon
+              points={enPoints(coinsCalque(c))}
+              fill="none"
+              stroke={COULEURS.discret}
+              strokeWidth={1.5 / zoom}
+              strokeDasharray={`${6 / zoom} ${4 / zoom}`}
+            />
+            <text x={c.x} y={c.y} fontSize={16 / zoom} textAnchor="middle" fill={COULEURS.discret}>
+              Calque « {c.nom} » à réimporter
+            </text>
+          </g>
+        ),
+      )}
+    </>
+  )
+}
+
 // `affiche` : la partie montrée (le cadrage d'un synoptique), pour y garder les
 // repères d'extrémités ; toute la feuille par défaut. `etats` : dans une image
 // de synoptique, la liste des états de la voie du chantier et l'état de
@@ -309,6 +353,8 @@ export function DessinPlan(props: {
           style={{ pointerEvents: 'none' }}
         />
       )}
+      {/* Calques de fond ajoutés (vue aérienne…), du dessous vers le dessus. */}
+      <DessinCalquesImage calques={projet.calquesImage} zoom={vue.zoom} />
       {fond && !fond.image && (
         <text
           x={projet.largeur / 2}
